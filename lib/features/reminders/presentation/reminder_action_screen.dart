@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../notifications/alarm_window.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../services/app_coordinator.dart';
 import '../../../services/reminder/reminder_engine.dart';
@@ -11,8 +12,9 @@ import '../../../services/reminder/reminder_models.dart';
 import '../../../shared/providers.dart';
 import '../../../shared/widgets/common.dart';
 
-/// Opened by tapping a reminder notification: confirm with the exact amount
-/// actually drunk, snooze, or skip.
+/// The alarm screen. Opened by tapping a reminder, or full screen over the
+/// lock screen when the alarm fires: confirm with the amount actually drunk,
+/// or snooze. There is no Skip — the reminder stays until Done.
 class ReminderActionScreen extends ConsumerStatefulWidget {
   const ReminderActionScreen({
     super.key,
@@ -51,6 +53,10 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
           ? context.l10n.reminderAlreadyHandled
           : okMessage,
     );
+    // If the alarm opened this screen over the lock screen, hand the screen
+    // back to the lock screen now that the alarm is answered.
+    await AlarmWindow.release();
+    if (!mounted) return;
     context.pop();
   }
 
@@ -144,20 +150,9 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
                 icon: const Icon(Icons.snooze),
                 label: Text(l.snoozeMinutes(snoozeMin)),
               ),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: _busy
-                  ? null
-                  : () => _run(
-                      (e) => e.skip(widget.day, widget.slot),
-                      l.reminderSkipped,
-                    ),
-              icon: const Icon(Icons.skip_next),
-              label: Text(l.skip),
-            ),
             const SizedBox(height: 16),
             Text(
-              l.skipNoPressure,
+              l.alarmUntilDone,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),

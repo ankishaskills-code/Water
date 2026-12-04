@@ -1,5 +1,8 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydratrack/notifications/notification_dispatcher.dart';
+import 'package:hydratrack/services/reminder/notification_gateway.dart';
 import 'package:hydratrack/core/time/clock.dart';
 import 'package:hydratrack/core/utils/date_utils.dart';
 import 'package:hydratrack/database/app_database.dart';
@@ -172,15 +175,54 @@ void main() {
     },
   );
 
-  test('SKIP closes without water; next reminder continues', () async {
+  test(
+    'no Skip: an old Skip button does nothing, reminder stays open',
+    () async {
+      await engine.sync();
+      clock.current = DateTime(2026, 12, 3, 8, 1);
+      final payload = gw.scheduled[gw.sortedScheduled.first.id]!.payload;
+      // A notification shown by an older version could still carry Skip.
+      final handled = await applyNotificationAction(
+        engine,
+        NotificationResponse(
+          notificationResponseType:
+              NotificationResponseType.selectedNotificationAction,
+          actionId: 'hydra_skip',
+          payload: payload.encode(),
+        ),
+      );
+      expect(handled, isFalse);
+      expect((await ev(480))?.status ?? 'pending', 'pending');
+      expect(await logs.totalFor(day), 0);
+      // Repeats for the open reminder are still scheduled.
+      expect(
+        gw.sortedScheduled.where((n) => n.slotMinute == 480).length,
+        greaterThan(1),
+      );
+    },
+  );
+
+  test('alerts from an older notification style are re-created', () async {
     await engine.sync();
-    clock.current = DateTime(2026, 12, 3, 8, 1);
-    expect(await engine.skip(day, 480), ActionOutcome.applied);
-    expect((await ev(480))!.status, 'skipped');
-    expect(await logs.totalFor(day), 0);
-    expect(scheduledTimes().first, '09:00');
-    // Skip after done is not possible; done after skip is (late answer).
-    expect(await engine.skip(day, 480), ActionOutcome.alreadyHandled);
+    final first = gw.scheduled[gw.sortedScheduled.first.id]!;
+    // Simulate an alert scheduled by the previous version (old fingerprint).
+    gw.scheduled[first.n.id] = ScheduledFake(
+      first.n,
+      first.content,
+      ReminderPayload(
+        day: first.payload.day,
+        slotMinute: first.payload.slotMinute,
+        sequence: first.payload.sequence,
+        fingerprint: 'old-style',
+      ),
+    );
+    final calls = gw.scheduleCalls;
+    await engine.sync();
+    expect(gw.scheduleCalls, calls + 1, reason: 'only the stale one');
+    expect(
+      gw.scheduled[first.n.id]!.payload.fingerprint,
+      startsWith(NotificationContent.styleVersion),
+    );
   });
 
   test(

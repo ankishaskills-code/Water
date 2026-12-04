@@ -8,7 +8,8 @@ import '../services/reminder/notification_gateway.dart';
 import '../services/reminder/reminder_engine.dart';
 import 'local_notification_gateway.dart';
 
-/// Applies a notification action (DONE / SNOOZE / SKIP) with [engine].
+/// Applies a notification action (DONE / SNOOZE) with [engine]. There is
+/// deliberately no SKIP: a reminder stays open until the user drinks.
 /// Returns true if the response was an action that was handled. A plain tap
 /// (no action id) is left to the UI, which opens the reminder screen.
 /// Dismissal is never treated as completion.
@@ -24,9 +25,6 @@ Future<bool> applyNotificationAction(
       return true;
     case ReminderActions.snooze:
       await engine.snooze(payload.day, payload.slotMinute);
-      return true;
-    case ReminderActions.skip:
-      await engine.skip(payload.day, payload.slotMinute);
       return true;
     default:
       return false;

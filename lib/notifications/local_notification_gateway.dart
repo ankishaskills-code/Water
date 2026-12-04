@@ -15,9 +15,14 @@ class ReminderActions {
   ReminderActions._();
   static const done = 'hydra_done';
   static const snooze = 'hydra_snooze';
-  static const skip = 'hydra_skip';
   static const iosCategory = 'hydra_reminder';
-  static const channelId = 'hydration_reminders';
+
+  /// Alarm-style channel. Android channel settings (sound, importance) are
+  /// fixed once created, so a style change needs a new id.
+  static const channelId = 'hydration_alarms';
+
+  /// Channels used by older versions; deleted on start.
+  static const legacyChannelIds = ['hydration_reminders'];
 }
 
 /// Permission / capability snapshot for the setup guide.
@@ -32,12 +37,19 @@ class NotificationCapabilities {
   final bool? exactAlarmsAllowed;
 }
 
+/// Android FLAG_INSISTENT: the sound repeats until the user responds or
+/// opens the notification shade (like an alarm clock).
+const _flagInsistent = 4;
+
 /// [NotificationGateway] backed by flutter_local_notifications.
 ///
 /// * Android: exact alarms when the user allowed them (falls back to
 ///   inexact-while-idle otherwise), reboot rescheduling via the plugin's boot
 ///   receiver, action buttons handled in a background isolate.
-/// * iOS: a notification category with Done / Snooze / Skip; pending
+/// * Android reminders behave like an alarm: alarm sound on the alarm audio
+///   stream, repeating until answered, full-screen over the lock screen, and
+///   they cannot be swiped away — only Done or Snooze clear them.
+/// * iOS: a notification category with Done / Snooze; pending
 ///   notifications are capped below the 64-item OS limit and topped up
 ///   whenever the app or an action runs (rolling window).
 class LocalNotificationGateway implements NotificationGateway {
@@ -80,7 +92,6 @@ class LocalNotificationGateway implements NotificationGateway {
     DidReceiveBackgroundNotificationResponseCallback? onBackgroundResponse,
     String snoozeLabel = 'Snooze',
     String doneLabel = 'Done',
-    String skipLabel = 'Skip',
   }) async {
     await refreshTimeZone();
     final ios = DarwinInitializationSettings(
@@ -94,11 +105,6 @@ class LocalNotificationGateway implements NotificationGateway {
           actions: [
             DarwinNotificationAction.plain(ReminderActions.done, doneLabel),
             DarwinNotificationAction.plain(ReminderActions.snooze, snoozeLabel),
-            DarwinNotificationAction.plain(
-              ReminderActions.skip,
-              skipLabel,
-              options: {DarwinNotificationActionOption.destructive},
-            ),
           ],
         ),
       ],
@@ -113,6 +119,11 @@ class LocalNotificationGateway implements NotificationGateway {
     );
     _initialized = true;
     await _refreshExact();
+    for (final id in ReminderActions.legacyChannelIds) {
+      try {
+        await _android?.deleteNotificationChannel(channelId: id);
+      } catch (_) {}
+    }
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android => plugin
@@ -164,6 +175,13 @@ class LocalNotificationGateway implements NotificationGateway {
     return r;
   }
 
+  /// Android 14+: opens the system screen to allow full-screen alarms
+  /// (granted by default for apps installed outside the Play Store).
+  Future<bool> requestFullScreenAlarms() async {
+    if (!Platform.isAndroid) return true;
+    return await _android?.requestFullScreenIntentPermission() ?? false;
+  }
+
   Future<NotificationAppLaunchDetails?> launchDetails() =>
       plugin.getNotificationAppLaunchDetails();
 
@@ -198,14 +216,29 @@ class LocalNotificationGateway implements NotificationGateway {
       ReminderActions.channelId,
       c.channelName,
       channelDescription: c.channelDescription,
-      importance: Importance.high,
-      priority: Priority.high,
-      category: AndroidNotificationCategory.reminder,
+      importance: Importance.max,
+      priority: Priority.max,
+      category: AndroidNotificationCategory.alarm,
+      // Alarm behaviour: alarm tone on the alarm stream (plays in silent
+      // mode like an alarm clock), repeating until answered, vibration,
+      // full screen over the lock screen.
+      playSound: true,
+      sound: const UriAndroidNotificationSound(
+        'content://settings/system/alarm_alert',
+      ),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      additionalFlags: Int32List.fromList(const [_flagInsistent]),
+      enableVibration: true,
+      vibrationPattern: Int64List.fromList(const [0, 800, 500, 800, 500, 800]),
+      fullScreenIntent: true,
+      visibility: NotificationVisibility.public,
       icon: 'ic_stat_drop',
       color: const Color(0xFF1E88E5),
       groupKey: 'hydratrack.reminders.${n.eventKey}',
       timeoutAfter: c.timeoutAfter?.inMilliseconds,
-      // Swiping away is allowed but deliberately means nothing.
+      // Cannot be swiped away: only Done / Snooze (or drinking enough to
+      // reach the goal) clear a reminder.
+      ongoing: true,
       autoCancel: false,
       actions: [
         AndroidNotificationAction(
@@ -216,11 +249,6 @@ class LocalNotificationGateway implements NotificationGateway {
         AndroidNotificationAction(
           ReminderActions.snooze,
           c.actionSnooze,
-          cancelNotification: true,
-        ),
-        AndroidNotificationAction(
-          ReminderActions.skip,
-          c.actionSkip,
           cancelNotification: true,
         ),
       ],

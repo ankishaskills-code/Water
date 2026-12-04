@@ -29,7 +29,6 @@ Future<void> main() async {
     onBackgroundResponse: notificationBackgroundHandler,
     doneLabel: texts.actionDone(hs.reminderAmountMl),
     snoozeLabel: texts.actionSnooze(schedule.snoozeMinutes),
-    skipLabel: texts.actionSkip,
   );
 
   if (Env.isCloudConfigured) {

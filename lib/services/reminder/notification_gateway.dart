@@ -9,7 +9,6 @@ class NotificationContent {
     required this.body,
     required this.actionDone,
     required this.actionSnooze,
-    required this.actionSkip,
     required this.channelName,
     required this.channelDescription,
     this.timeoutAfter,
@@ -18,7 +17,6 @@ class NotificationContent {
   final String body;
   final String actionDone;
   final String actionSnooze;
-  final String actionSkip;
   final String channelName;
   final String channelDescription;
 
@@ -26,6 +24,9 @@ class NotificationContent {
   /// OS may auto-remove this one at that time (Android) so the tray never
   /// shows stacked copies of one reminder.
   final Duration? timeoutAfter;
+
+  /// Part of every schedule fingerprint; see ReminderEngine.
+  static const styleVersion = 'alarm2';
 }
 
 /// What the OS reports about a notification of ours (pending or delivered).

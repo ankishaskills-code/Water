@@ -43,5 +43,4 @@ class NotificationTexts {
   String actionSnooze(int minutes) =>
       _hi ? '$minutes मिनट बाद' : 'Snooze $minutes min';
   String get actionSnoozeShort => _hi ? 'स्नूज़' : 'Snooze';
-  String get actionSkip => _hi ? 'छोड़ें' : 'Skip';
 }

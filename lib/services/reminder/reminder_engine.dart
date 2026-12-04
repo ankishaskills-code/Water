@@ -219,28 +219,6 @@ class ReminderEngine {
 
   /// SKIP: closes the reminder without adding water; the schedule simply
   /// continues with the next slot.
-  Future<ActionOutcome> skip(String day, int slot) => _locked(() async {
-    final p = await _profile();
-    if (p == null) return ActionOutcome.notAllowed;
-    final e = await _ensureEvent(p.id, day, slot);
-    final s = ReminderStatus.parse(e.status);
-    if (s == ReminderStatus.done || s == ReminderStatus.skipped) {
-      return ActionOutcome.alreadyHandled;
-    }
-    await _setStatus(
-      e,
-      ReminderEventsCompanion(
-        status: Value(ReminderStatus.skipped.code),
-        actedAt: Value(_clock.now().toUtc()),
-        snoozedUntil: const Value(null),
-      ),
-    );
-    await _logs.summaries.recompute(p.id, day);
-    await _clearDelivered(day, slot);
-    await _syncUnlocked();
-    return ActionOutcome.applied;
-  });
-
   Future<int> _defaultAmount(String profileId) async {
     final s = await (db.select(
       db.hydrationSettings,
@@ -426,12 +404,14 @@ class ReminderEngine {
         body: texts.body(amount),
         actionDone: texts.actionDone(amount),
         actionSnooze: texts.actionSnooze(config.snoozeMinutes),
-        actionSkip: texts.actionSkip,
         channelName: texts.channelName,
         channelDescription: texts.channelDescription,
         timeoutAfter: nextSame?.fireAt.difference(n.fireAt),
       );
       final fingerprint = [
+        // Bump when the notification style changes so alerts scheduled by an
+        // older app version are re-created (v2: alarm style, no Skip).
+        NotificationContent.styleVersion,
         n.fireAt.toIso8601String(),
         gateway.timeZoneName,
         content.title,

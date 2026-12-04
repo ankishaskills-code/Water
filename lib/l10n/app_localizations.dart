@@ -680,23 +680,11 @@ abstract class AppLocalizations {
   /// **'Snoozed for {minutes} min'**
   String snoozedFor(int minutes);
 
-  /// No description provided for @reminderSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder skipped'**
-  String get reminderSkipped;
-
   /// No description provided for @reminderAlreadyHandled.
   ///
   /// In en, this message translates to:
   /// **'This reminder was already answered'**
   String get reminderAlreadyHandled;
-
-  /// No description provided for @skipNoPressure.
-  ///
-  /// In en, this message translates to:
-  /// **'Skipping is fine — missed water is never added to later reminders.'**
-  String get skipNoPressure;
 
   /// No description provided for @statusPending.
   ///
@@ -800,10 +788,28 @@ abstract class AppLocalizations {
   /// **'Lets reminders fire at the exact minute. Without it Android may delay them by several minutes.'**
   String get stepExactBody;
 
+  /// No description provided for @stepFullScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Full-screen alarm'**
+  String get stepFullScreenTitle;
+
+  /// No description provided for @stepFullScreenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for HydraTrack.'**
+  String get stepFullScreenBody;
+
+  /// No description provided for @alarmUntilDone.
+  ///
+  /// In en, this message translates to:
+  /// **'This alarm keeps ringing until you tap Done. Snooze only delays it.'**
+  String get alarmUntilDone;
+
   /// No description provided for @stepBatteryTitle.
   ///
   /// In en, this message translates to:
-  /// **'3. Battery: unrestricted'**
+  /// **'4. Battery: unrestricted'**
   String get stepBatteryTitle;
 
   /// No description provided for @stepBatteryBody.
@@ -815,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepOemTitle.
   ///
   /// In en, this message translates to:
-  /// **'4. Phone-specific settings'**
+  /// **'5. Phone-specific settings'**
   String get stepOemTitle;
 
   /// No description provided for @stepOemBody.

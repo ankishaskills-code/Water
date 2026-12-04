@@ -334,14 +334,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reminderSkipped => 'Reminder skipped';
-
-  @override
   String get reminderAlreadyHandled => 'This reminder was already answered';
-
-  @override
-  String get skipNoPressure =>
-      'Skipping is fine — missed water is never added to later reminders.';
 
   @override
   String get statusPending => 'Pending';
@@ -403,14 +396,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lets reminders fire at the exact minute. Without it Android may delay them by several minutes.';
 
   @override
-  String get stepBatteryTitle => '3. Battery: unrestricted';
+  String get stepFullScreenTitle => '3. Full-screen alarm';
+
+  @override
+  String get stepFullScreenBody =>
+      'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for HydraTrack.';
+
+  @override
+  String get alarmUntilDone =>
+      'This alarm keeps ringing until you tap Done. Snooze only delays it.';
+
+  @override
+  String get stepBatteryTitle => '4. Battery: unrestricted';
 
   @override
   String get stepBatteryBody =>
       'In App info → Battery, choose \"Unrestricted\" so the system does not stop reminders.';
 
   @override
-  String get stepOemTitle => '4. Phone-specific settings';
+  String get stepOemTitle => '5. Phone-specific settings';
 
   @override
   String get stepOemBody =>

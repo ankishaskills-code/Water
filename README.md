@@ -2,7 +2,7 @@
 
 *Drink Water. Build Habits. Stay Consistent.*
 
-HydraTrack is an offline-first water tracker for Android and iOS, built with Flutter. Its core feature is **Reminder Until Done**: a reminder stays open until you answer it with **Done**, **Snooze** or **Skip**. Swiping the notification away never counts as drinking.
+HydraTrack is an offline-first water tracker for Android and iOS, built with Flutter. Its core feature is **Reminder Until Done**: a reminder stays open until you answer it with **Done** (or put it off with **Snooze**). There is no Skip. On Android it behaves like an alarm clock: alarm tone repeating until answered, full screen over the lock screen, and it cannot be swiped away.
 
 - Works fully offline and without an account (guest mode).
 - Optional Supabase cloud backup and multi-device sync.
@@ -19,7 +19,7 @@ HydraTrack is an offline-first water tracker for Android and iOS, built with Flu
 |---|---|
 | Onboarding | Optional name, age, weight, country, time zone, daily target (manual or doctor-prescribed), wake/sleep times, reminder interval, snooze, quiet hours. Every field can be skipped. |
 | Guest mode | Everything works locally. Signing in later uploads guest data without creating duplicates. |
-| Dashboard | Progress ring, remaining amount, open-reminder card (Done / Snooze / Skip), next reminder, quick add (100/150/200/250/300/500/custom), your glasses and bottles, undo last, and today's history (swipe to delete). |
+| Dashboard | Progress ring, remaining amount, open-reminder card (Done / Snooze), next reminder, quick add (100/150/200/250/300/500/custom), your glasses and bottles, undo last, and today's history (swipe to delete). |
 | Water log | Add, edit and delete entries; past-day entries; notes. Amounts are stored in ml. A double tap within 5 s is caught as a duplicate. |
 | Reminders | Active window, interval, repeat-until-done (repeat interval and max repeats), snooze length, quiet hours, weekend mode (same / custom hours / off), plus history with statuses. |
 | Analytics | Daily, weekly, monthly and yearly reports: totals, average, completion rate, best day, goal days, streak. A hydration calendar. All built from your real records only. |
@@ -35,8 +35,7 @@ slot 08:00 ─► notification ─(no answer)─► repeat +10 min ─► repeat
                  │
                  ├─ Done   → logs your reminder amount (once, even if tapped twice) → slot closed
                  ├─ Snooze → new alert after the snooze time → slot stays open
-                 ├─ Skip   → slot closed, nothing logged
-                 └─ Swipe away → nothing changes; repeats continue
+                 └─ (no Skip; on Android the alarm cannot be swiped away)
 ```
 
 | Rule | How it is enforced |

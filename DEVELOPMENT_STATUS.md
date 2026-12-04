@@ -11,25 +11,26 @@ Legend: ✅ implemented and verified by automated tests · 🟡 implemented, nee
 | 1 | Project setup, feature structure, theme (light/dark/system), GoRouter, Drift schema | ✅ |
 | 2 | Onboarding (all fields optional, doctor-prescribed target), guest mode | ✅ (widget smoke test) |
 | 3 | Water logging: quick add, custom, containers, edit/delete, historical entries, notes, undo, duplicate protection | ✅ |
-| 4 | Reminder engine: Reminder Until Done, repeats, snooze, skip, quiet hours, weekend mode, goal stop, midnight, missed, time zone, iOS budget | ✅ logic · 🟡 real OS delivery |
-| 5 | Notification actions (Done/Snooze/Skip, foreground and background), tap → reminder screen, permission guide | ✅ logic · 🟡 on device |
+| 4 | Reminder engine: Reminder Until Done, repeats, snooze, quiet hours, weekend mode, goal stop, midnight, missed, time zone, iOS budget | ✅ logic · 🟡 real OS delivery |
+| 5 | Notification actions (Done/Snooze, foreground and background), tap → reminder screen, permission guide | ✅ logic · 🟡 on device |
 | 6 | Analytics (daily/weekly/monthly/yearly), hydration calendar, reminder history | ✅ |
 | 7 | Supabase schema + RLS, offline sync queue, push/pull, last-write-wins conflicts, auth, account deletion | ✅ (fake remote + real Postgres) · 🟡 live Supabase project |
 | 8 | Settings, profile, containers, CSV export, privacy/terms, English + Hindi | ✅ |
 | 9 | Branding (icon, adaptive icon, splash, notification icon), native Android/iOS configuration | ✅ Android compiled · 🟡 iOS not compiled |
 | 10 | Android release build | ✅ `app-release.apk` built (debug-signed, see below) |
 | 11 | Anonymous usage stats (opt-out, forget on opt-out), owner analytics views, Android update notice from GitHub Releases, local DB schema v2 migration | ✅ logic, UI and SQL · 🟡 needs the owner's Supabase project and a first GitHub Release |
+| 12 | Alarm-style reminders (Android): alarm tone on the alarm stream repeating until answered (FLAG_INSISTENT), vibration, full screen over the lock screen only while ringing, cannot be swiped away; Skip removed everywhere (old Skip buttons are ignored); old alerts re-created | ✅ logic and tests · 🟡 must be tried on a real phone |
 
 ## Test report
 
 ### Automated (run: `flutter test`)
 
-63 tests, **all passing**. `flutter analyze`: **no issues**.
+64 tests, **all passing**. `flutter analyze`: **no issues**.
 
 | Suite | Tests | Covers |
 |---|---|---|
 | `test/unit/reminder_planner_test.dart` | 16 | slot generation; repeats never overlap the next slot; repeat off; done/skipped/missed get no alerts; snooze (including past the next slot); quiet hours (including across midnight); weekend modes; 60-notification budget; deterministic, unique IDs; nothing in the past; validation |
-| `test/unit/reminder_engine_test.dart` | 13 | idempotent sync (no duplicates); **dismissal ≠ done** (repeats continue); DONE logs once; default amount; **concurrent DONE from two isolates logs once**; SNOOZE; SKIP; unanswered → missed; goal reached stops reminders; midnight rollover; back-fill after app was closed; time-zone change; disable cancels all |
+| `test/unit/reminder_engine_test.dart` | 14 | idempotent sync (no duplicates); **dismissal ≠ done** (repeats continue); DONE logs once; default amount; **concurrent DONE from two isolates logs once**; SNOOZE; no Skip (an old Skip button is ignored and the reminder stays open); alerts from an older style are re-created; unanswered → missed; goal reached stops reminders; midnight rollover; back-fill after app was closed; time-zone change; disable cancels all |
 | `test/unit/water_log_and_analytics_test.dart` | 12 | add/total; double-tap duplicate guard; validation; historical entries; edit across days; tombstone delete + undo; past targets preserved; target bounds; containers CRUD; weekly/monthly/yearly analytics; day-key helpers |
 | `test/unit/sync_service_test.dart` | 7 | guest data uploaded on sign-in without duplicates; offline queue + retry; second device receives history/settings/reminder status; last-write-wins both ways; delete propagation; user isolation; guest mode stays local; account deletion |
 | `test/unit/usage_and_update_test.dart` | 12 | usage stats: one ping per day; stable random ID that is not the profile ID; only the documented fields are sent; offline retry; opt-out deletes the record and makes a fresh ID; no backend means nothing is sent; local-only columns are never synced. Update checks: version comparison; 12-hour throttle; Later/skip; failures are silent in the background but reported on demand; GitHub JSON parsing (drafts and pre-releases ignored). Real upgrade from a v1 database keeps water logs. |
@@ -68,7 +69,7 @@ Checked:
    - It was built without `env.json`, so it runs in local-only mode with no cloud sync.
 2. **The iOS build needs macOS and Xcode.** The configuration is prepared (AppDelegate plugin registrant for background actions, notification delegate, display name) but has not been compiled.
 3. **Reminder delivery depends on the OS.** On Android without exact-alarm permission, or with aggressive OEM battery savers, reminders can be late. The in-app permission guide covers this. On iOS, reminders are planned 2 days ahead (max 60), so if the app is not opened for more than 2 days, reminders stop until the next launch. This is an iOS limit; the plan refreshes whenever the app opens or an action runs.
-4. **iOS background actions.** Done/Snooze/Skip from a notification run in a background isolate. iOS gives this limited time, and the work is a few small SQLite writes.
+4. **iOS background actions.** Done/Snooze from a notification run in a background isolate. iOS gives this limited time, and the work is a few small SQLite writes.
 5. **Sync conflicts are resolved by last write wins** (per row, by `updated_at`), with device clocks assumed reasonably correct. There is no field-level merge.
 6. **Time zones.** The day boundary is local midnight on the device. Past days keep their stored local date and do not shift when you travel.
 7. **Email/password auth only.** Social login is not included, since it needs provider credentials and store configuration.
@@ -100,6 +101,7 @@ Never put the Supabase **service-role** key in the app or in `env.json`.
 - [ ] Own application ID and upload keystore (`key.properties`). Enable Play App Signing.
 - [ ] `flutter build appbundle --release`.
 - [ ] Exact alarm declaration: the core feature is user-configured reminders (`SCHEDULE_EXACT_ALARM`).
+- [ ] Full-screen intent declaration (`USE_FULL_SCREEN_INTENT`): Play allows it only for alarm/calling apps. Declare the reminders as user-set alarms; if refused, Play revokes the permission and reminders show as heads-up notifications instead.
 - [ ] Data safety form:
   - Collected (only if the user signs in): email (account), health info, i.e. water intake (app functionality).
   - Optional profile data (name, age, weight, country).

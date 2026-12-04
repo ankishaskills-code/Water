@@ -334,15 +334,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get reminderSkipped => 'रिमाइंडर छोड़ा गया';
-
-  @override
   String get reminderAlreadyHandled =>
       'इस रिमाइंडर का जवाब पहले ही दिया जा चुका है';
-
-  @override
-  String get skipNoPressure =>
-      'छोड़ना ठीक है — छूटा हुआ पानी बाद के रिमाइंडर में नहीं जोड़ा जाता।';
 
   @override
   String get statusPending => 'बाकी';
@@ -403,14 +396,25 @@ class AppLocalizationsHi extends AppLocalizations {
       'इससे रिमाइंडर ठीक समय पर आते हैं। इसके बिना Android इन्हें कुछ मिनट देर से दिखा सकता है।';
 
   @override
-  String get stepBatteryTitle => '3. बैटरी: अप्रतिबंधित';
+  String get stepFullScreenTitle => '3. फ़ुल-स्क्रीन अलार्म';
+
+  @override
+  String get stepFullScreenBody =>
+      'इससे रिमाइंडर अलार्म की तरह बजता है और लॉक स्क्रीन पर दिखता है। Android 14 और नए में HydraTrack के लिए \"फ़ुल स्क्रीन सूचनाएँ\" चालू रखें।';
+
+  @override
+  String get alarmUntilDone =>
+      'यह अलार्म तब तक बजता रहेगा जब तक आप \"हो गया\" नहीं दबाते। स्नूज़ सिर्फ़ इसे थोड़ी देर के लिए टालता है।';
+
+  @override
+  String get stepBatteryTitle => '4. बैटरी: अप्रतिबंधित';
 
   @override
   String get stepBatteryBody =>
       'ऐप जानकारी → बैटरी में \"अप्रतिबंधित\" चुनें ताकि सिस्टम रिमाइंडर न रोके।';
 
   @override
-  String get stepOemTitle => '4. फ़ोन-विशेष सेटिंग्स';
+  String get stepOemTitle => '5. फ़ोन-विशेष सेटिंग्स';
 
   @override
   String get stepOemBody =>

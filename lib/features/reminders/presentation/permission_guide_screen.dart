@@ -77,6 +77,18 @@ class PermissionGuideScreen extends ConsumerWidget {
                   },
                 ),
                 _Step(
+                  ok: null,
+                  title: l.stepFullScreenTitle,
+                  body: l.stepFullScreenBody,
+                  action: l.openSettings,
+                  onTap: () async {
+                    if (gw is LocalNotificationGateway) {
+                      await gw.requestFullScreenAlarms();
+                    }
+                    await refresh();
+                  },
+                ),
+                _Step(
                   ok: battery,
                   title: l.stepBatteryTitle,
                   body: l.stepBatteryBody,

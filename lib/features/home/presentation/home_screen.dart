@@ -402,28 +402,15 @@ class _OpenReminderCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () async => after(
-                      await engine.snooze(event.localDate, event.slotMinute),
-                    ),
-                    icon: const Icon(Icons.snooze),
-                    label: Text(l.snooze),
-                  ),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () async => after(
+                  await engine.snooze(event.localDate, event.slotMinute),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () async => after(
-                      await engine.skip(event.localDate, event.slotMinute),
-                    ),
-                    icon: const Icon(Icons.skip_next),
-                    label: Text(l.skip),
-                  ),
-                ),
-              ],
+                icon: const Icon(Icons.snooze),
+                label: Text(l.snooze),
+              ),
             ),
           ],
         ),
