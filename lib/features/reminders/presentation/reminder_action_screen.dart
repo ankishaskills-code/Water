@@ -1,0 +1,185 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/date_utils.dart';
+import '../../../services/app_coordinator.dart';
+import '../../../services/reminder/reminder_engine.dart';
+import '../../../services/reminder/reminder_models.dart';
+import '../../../shared/providers.dart';
+import '../../../shared/widgets/common.dart';
+
+/// Opened by tapping a reminder notification: confirm with the exact amount
+/// actually drunk, snooze, or skip.
+class ReminderActionScreen extends ConsumerStatefulWidget {
+  const ReminderActionScreen({
+    super.key,
+    required this.day,
+    required this.slot,
+  });
+  final String day;
+  final int slot;
+
+  @override
+  ConsumerState<ReminderActionScreen> createState() =>
+      _ReminderActionScreenState();
+}
+
+class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
+  final _custom = TextEditingController();
+  int? _amount;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _custom.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(
+    Future<ActionOutcome> Function(ReminderEngine e) f,
+    String okMessage,
+  ) async {
+    setState(() => _busy = true);
+    final r = await f(ref.read(reminderEngineProvider));
+    await ref.read(appCoordinatorProvider).afterLocalChange();
+    if (!mounted) return;
+    context.toast(
+      r == ActionOutcome.alreadyHandled
+          ? context.l10n.reminderAlreadyHandled
+          : okMessage,
+    );
+    context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final hs = ref.watch(hydrationSettingsProvider).value;
+    final schedule = ref.watch(scheduleProvider).value;
+    final events = ref.watch(dayEventsProvider(widget.day)).value ?? const [];
+    final matches = events.where((e) => e.slotMinute == widget.slot);
+    final status = matches.isEmpty
+        ? ReminderStatus.pending
+        : ReminderStatus.parse(matches.first.status);
+    final amount = _amount ?? hs?.reminderAmountMl ?? 250;
+    final snoozeMin = schedule?.snoozeMinutes ?? 10;
+    final closed =
+        status == ReminderStatus.done || status == ReminderStatus.skipped;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l.reminderTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Icon(Icons.water_drop, size: 72, color: AppColors.waterBlue),
+          const SizedBox(height: 12),
+          Text(
+            l.reminderFor(
+              Fmt.minute(context, widget.slot),
+              Fmt.date(context, DayKey.parse(widget.day)),
+            ),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(_statusLabel(context, status), textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          if (!closed) ...[
+            Text(
+              l.howMuchDidYouDrink,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final a in const [100, 150, 200, 250, 300, 500])
+                  ChoiceChip(
+                    label: Text('$a ml'),
+                    selected: amount == a,
+                    onSelected: (_) => setState(() {
+                      _amount = a;
+                      _custom.clear();
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _custom,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                labelText: l.customAmount,
+                suffixText: 'ml',
+              ),
+              onChanged: (v) => setState(() => _amount = int.tryParse(v)),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: _busy || amount < 1 || amount > 5000
+                  ? null
+                  : () => _run(
+                      (e) =>
+                          e.markDone(widget.day, widget.slot, amountMl: amount),
+                      l.addedAmount(Fmt.ml(amount)),
+                    ),
+              icon: const Icon(Icons.check),
+              label: Text(l.doneWithAmount(Fmt.ml(amount))),
+            ),
+            const SizedBox(height: 8),
+            if (status.isOpen)
+              OutlinedButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () => _run(
+                        (e) => e.snooze(widget.day, widget.slot),
+                        l.snoozedFor(snoozeMin),
+                      ),
+                icon: const Icon(Icons.snooze),
+                label: Text(l.snoozeMinutes(snoozeMin)),
+              ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: _busy
+                  ? null
+                  : () => _run(
+                      (e) => e.skip(widget.day, widget.slot),
+                      l.reminderSkipped,
+                    ),
+              icon: const Icon(Icons.skip_next),
+              label: Text(l.skip),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l.skipNoPressure,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ] else
+            FilledButton(onPressed: () => context.pop(), child: Text(l.close)),
+        ],
+      ),
+    );
+  }
+}
+
+String _statusLabel(BuildContext context, ReminderStatus s) {
+  final l = context.l10n;
+  return switch (s) {
+    ReminderStatus.pending => l.statusPending,
+    ReminderStatus.snoozed => l.statusSnoozed,
+    ReminderStatus.done => l.statusDone,
+    ReminderStatus.skipped => l.statusSkipped,
+    ReminderStatus.missed => l.statusMissed,
+    ReminderStatus.goalReached => l.statusGoalReached,
+  };
+}
+
+String reminderStatusLabel(BuildContext context, String code) =>
+    _statusLabel(context, ReminderStatus.parse(code));

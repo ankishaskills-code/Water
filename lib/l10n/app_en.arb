@@ -1,0 +1,469 @@
+{
+  "@@locale": "en",
+  "tagline": "Drink Water. Build Habits. Stay Consistent.",
+  "navToday": "Today",
+  "navReports": "Reports",
+  "navReminders": "Reminders",
+  "navSettings": "Settings",
+  "cancel": "Cancel",
+  "save": "Save",
+  "saved": "Saved",
+  "saveChanges": "Save changes",
+  "delete": "Delete",
+  "close": "Close",
+  "skip": "Skip",
+  "snooze": "Snooze",
+  "undo": "Undo",
+  "allow": "Allow",
+  "manage": "Manage",
+  "continueLabel": "Continue",
+  "openSettings": "Open settings",
+  "recheck": "Check again",
+  "networkError": "Could not connect. Please check your internet and try again.",
+  "getStarted": "Get started",
+  "continueAsGuest": "Continue as guest",
+  "haveAccountSignIn": "I already have an account",
+  "noAccountCreate": "New here? Create an account",
+  "featureReminderTitle": "Reminders that wait for you",
+  "featureReminderBody": "A reminder stays pending until you tap Done, Snooze or Skip — dismissing it never counts.",
+  "featureOfflineTitle": "Works offline",
+  "featureOfflineBody": "Logging, reminders and reports work without internet. Cloud backup is optional.",
+  "featurePrivacyTitle": "Private by design",
+  "featurePrivacyBody": "Only what you choose to enter is stored. Your data is never sold.",
+  "aboutYouTitle": "About you",
+  "aboutYouSubtitle": "All optional. Helps personalise the app — nothing here changes your target automatically.",
+  "fieldName": "Name",
+  "fieldAge": "Age",
+  "fieldWeightKg": "Weight (kg)",
+  "fieldCountry": "Country",
+  "fieldTimeZone": "Time zone",
+  "optionalInfoNote": "Optional information is stored on your device (and in your account only if you sign in).",
+  "targetTitle": "Daily water target",
+  "targetSubtitle": "Set the amount you want to drink each day. You can change it any time.",
+  "targetMine": "My own target",
+  "targetDoctor": "Prescribed by doctor",
+  "customTargetMl": "Target",
+  "prescribedAmountMl": "Prescribed amount",
+  "doctorNoteOptional": "Note (optional), e.g. doctor's name",
+  "doctorTargetNote": "HydraTrack will never change a prescribed target automatically.",
+  "noMedicalAdvice": "HydraTrack does not give medical advice. If you have a health condition, follow your doctor's guidance.",
+  "targetRangeError": "Enter a target between 250 and 10000 ml.",
+  "ageRangeError": "Enter a valid age.",
+  "scheduleTitle": "Your reminder schedule",
+  "scheduleSubtitle": "Reminders run only between wake-up and sleep time, and never during quiet hours.",
+  "scheduleInvalid": "Please check the schedule: end time must be after start time.",
+  "notificationsTitle": "Turn on notifications",
+  "notificationsSubtitle": "Needed for reminders to appear.",
+  "notificationsExplain": "Each reminder has Done, Snooze and Skip buttons. If you ignore or swipe it away, it repeats according to your settings.",
+  "allowNotifications": "Allow notifications",
+  "notNow": "Not now",
+  "wakeUpTime": "Wake-up time",
+  "sleepTime": "Sleep time",
+  "endBeforeStart": "Sleep time must be after wake-up time.",
+  "reminderInterval": "Remind me",
+  "everyMinutes": "Every {minutes} min",
+  "@everyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatUntilDone": "Repeat until done",
+  "repeatUntilDoneHelp": "Keep reminding until you respond",
+  "repeatEvery": "Repeat every",
+  "maxRepeats": "Maximum repeats",
+  "snoozeDuration": "Snooze duration",
+  "quietHours": "Quiet hours",
+  "quietHoursHelp": "No reminders during this time",
+  "quietFrom": "From",
+  "quietTo": "To",
+  "weekendSchedule": "Weekend schedule",
+  "weekendSame": "Same",
+  "weekendCustom": "Custom",
+  "weekendOff": "Off",
+  "weekendStart": "Weekend start",
+  "weekendEnd": "Weekend end",
+  "remindersTitle": "Reminders",
+  "remindersEnabled": "Water reminders",
+  "remindersOff": "Reminders are off",
+  "nextReminderAt": "Next reminder at {time}",
+  "@nextReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noMoreRemindersToday": "No more reminders scheduled",
+  "doneAmount": "Amount for \"Done\"",
+  "doneAmountHelp": "Logged when you tap Done on a notification",
+  "reminderRulesNote": "How it works: a reminder stays pending until you tap Done, Snooze or Skip. Swiping it away does not complete it. Unanswered reminders repeat up to your limit and stop when the next reminder is due. Reminders stop for the day once you reach your target, and missed amounts are never added up.",
+  "reminderHistory": "Reminder history",
+  "noReminderHistory": "No reminders yet.",
+  "doneCount": "{count} done",
+  "@doneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "snoozedTimes": "snoozed {count}×",
+  "@snoozedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "atTime": "at {time}",
+  "@atTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitle": "Water reminder",
+  "reminderFor": "{time} · {date}",
+  "@reminderFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "howMuchDidYouDrink": "How much did you drink?",
+  "doneWithAmount": "Done · {amount}",
+  "@doneWithAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "snoozeMinutes": "Snooze {minutes} min",
+  "@snoozeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "snoozedFor": "Snoozed for {minutes} min",
+  "@snoozedFor": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderSkipped": "Reminder skipped",
+  "reminderAlreadyHandled": "This reminder was already answered",
+  "skipNoPressure": "Skipping is fine — missed water is never added to later reminders.",
+  "statusPending": "Pending",
+  "statusSnoozed": "Snoozed",
+  "statusDone": "Done",
+  "statusSkipped": "Skipped",
+  "statusMissed": "Missed",
+  "statusGoalReached": "Goal reached",
+  "reminderPendingSince": "Reminder pending since {time}",
+  "@reminderPendingSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSnoozedUntil": "Snoozed until {time}",
+  "@reminderSnoozedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderPendingHelp": "It will keep reminding you until you respond.",
+  "chooseAmount": "Choose amount",
+  "permissionGuideTitle": "Notification setup guide",
+  "permissionGuideTeaser": "Make sure reminders arrive on time",
+  "permissionGuideIntro": "Phones limit background apps to save battery. Check these settings so reminders arrive reliably.",
+  "stepNotificationsTitle": "1. Allow notifications",
+  "stepNotificationsBody": "Without this permission no reminder can be shown.",
+  "stepExactTitle": "2. Alarms & reminders",
+  "stepExactBody": "Lets reminders fire at the exact minute. Without it Android may delay them by several minutes.",
+  "stepBatteryTitle": "3. Battery: unrestricted",
+  "stepBatteryBody": "In App info → Battery, choose \"Unrestricted\" so the system does not stop reminders.",
+  "stepOemTitle": "4. Phone-specific settings",
+  "stepOemBody": "Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow HydraTrack to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.",
+  "stepFocusTitle": "Focus & Time Sensitive",
+  "stepFocusBody": "If you use Focus modes, allow HydraTrack or enable \"Time Sensitive Notifications\" in Settings → Notifications → HydraTrack. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).",
+  "helloGuest": "Hello 👋",
+  "helloName": "Hello, {name} 👋",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ofTarget": "of {target}",
+  "@ofTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingToday": "{amount} to go today",
+  "@remainingToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReachedToday": "Daily target reached! 🎉",
+  "doctorTargetBadge": "Prescribed target",
+  "nextReminder": "Next reminder",
+  "remindersStatus": "Reminders done",
+  "quickAdd": "Quick add",
+  "undoLast": "Undo last",
+  "customAmount": "Custom",
+  "todaysHistory": "Today's water",
+  "noEntriesYet": "No water logged yet today. Tap a quick-add button to start.",
+  "addWater": "Add water",
+  "addedAmount": "Added {amount}",
+  "@addedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "removedAmount": "Removed {amount}",
+  "@removedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingToUndo": "Nothing to undo today",
+  "viaReminder": "via reminder",
+  "deleteEntry": "Delete entry?",
+  "deleteEntryMessage": "Remove {amount} from your history?",
+  "@deleteEntryMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateTitle": "Add again?",
+  "duplicateMessage": "You just logged {amount}. Add it again?",
+  "@duplicateMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addAnyway": "Add anyway",
+  "editEntry": "Edit entry",
+  "amount": "Amount",
+  "whenLabel": "When",
+  "noteOptional": "Note (optional)",
+  "amountRangeError": "Enter an amount between 1 and 5000 ml.",
+  "futureTimeError": "The time can't be in the future.",
+  "glassesAndBottles": "Glasses & bottles",
+  "noContainers": "No glasses or bottles yet.",
+  "addContainer": "Add glass or bottle",
+  "editContainer": "Edit glass or bottle",
+  "deleteContainer": "Delete?",
+  "deleteContainerMessage": "Delete \"{name}\"? Past entries are kept.",
+  "@deleteContainerMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kindGlass": "Glass",
+  "kindBottle": "Bottle",
+  "kindCup": "Cup",
+  "volume": "Volume",
+  "containerInvalid": "Enter a name and a volume between 10 and 5000 ml.",
+  "reportsTitle": "Reports",
+  "calendar": "Hydration calendar",
+  "daily": "Day",
+  "weekly": "Week",
+  "monthly": "Month",
+  "yearly": "Year",
+  "totalConsumed": "Total consumed",
+  "dailyTarget": "Daily target",
+  "remaining": "Remaining",
+  "completion": "Completion",
+  "completedReminders": "Completed reminders",
+  "skippedReminders": "Skipped reminders",
+  "entries": "Entries",
+  "averageIntake": "Average intake",
+  "completionRate": "Completion rate",
+  "bestDay": "Best day",
+  "goalDays": "Goal days",
+  "averageNote": "Average is calculated over days with at least one entry.",
+  "monthlyAverageChart": "Average daily intake per month",
+  "monthLine": "{total} · {days} days tracked · {goals} goal days",
+  "@monthLine": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "goals": {
+        "type": "int"
+      }
+    }
+  },
+  "legendLow": "Below target",
+  "legendGoal": "Target reached",
+  "noDataForDay": "No data for this day.",
+  "account": "Account",
+  "guestMode": "Guest mode",
+  "guestModeHelp": "Your data is stored only on this device.",
+  "cloudNotConfigured": "Cloud sync is not set up in this build. Everything works offline on this device.",
+  "signInOrCreate": "Sign in or create account to back up",
+  "signedIn": "Signed in",
+  "allSynced": "All changes backed up",
+  "pendingChanges": "{count} changes waiting to sync",
+  "@pendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "syncOffline": "Offline — will sync automatically later",
+  "syncDone": "Synced: {pushed} sent, {pulled} received",
+  "@syncDone": {
+    "placeholders": {
+      "pushed": {
+        "type": "int"
+      },
+      "pulled": {
+        "type": "int"
+      }
+    }
+  },
+  "signOut": "Sign out",
+  "signOutHelp": "Your data stays on this device; reminders keep working.",
+  "profile": "Profile & target",
+  "hydration": "Hydration",
+  "prescribed": "prescribed",
+  "targetChangeNote": "A new target applies from today. Past days keep the target they had.",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "privacyAndData": "Privacy & data",
+  "exportData": "Export data",
+  "privacyPolicy": "Privacy policy",
+  "terms": "Terms & conditions",
+  "deleteAccount": "Delete account",
+  "eraseAllData": "Erase all data",
+  "exportIntro": "Export your records as CSV files you can open in any spreadsheet app.",
+  "dateRange": "Date range",
+  "rangeAll": "All",
+  "rangeLast30": "30 days",
+  "rangeThisMonth": "This month",
+  "include": "Include",
+  "waterEntries": "Water entries",
+  "dailyTotals": "Daily totals",
+  "exportCsv": "Export CSV",
+  "exportPickOne": "Select at least one dataset.",
+  "exportFailed": "Export failed",
+  "deleteAccountExplain": "This permanently deletes your HydraTrack account and all data stored in the cloud, then erases this device's data and reminders. This cannot be undone.",
+  "eraseExplain": "This erases all water entries, reminders, history and settings from this device. This cannot be undone.",
+  "exportFirstHint": "Tip: export your data first if you want to keep a copy.",
+  "deleteConfirmWord": "DELETE",
+  "typeToConfirm": "Type {word} to confirm",
+  "@typeToConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeleted": "Account deleted",
+  "dataErased": "All data erased",
+  "deleteFailed": "Could not delete",
+  "signIn": "Sign in",
+  "createAccount": "Create account",
+  "authIntro": "An account backs up your history and syncs it across your devices. Your existing data on this phone is kept.",
+  "email": "Email",
+  "password": "Password",
+  "invalidEmail": "Enter a valid email address.",
+  "passwordTooShort": "Use at least 8 characters.",
+  "forgotPassword": "Forgot password?",
+  "enterEmailFirst": "Enter your email first.",
+  "resetEmailSent": "Password reset email sent.",
+  "checkEmailToConfirm": "Check your email to confirm your account, then sign in.",
+  "authPrivacyNote": "We only use your email to sign you in. See the privacy policy.",
+  "legalUpdated": "Last updated: {date}",
+  "@legalUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "contactUs": "Questions? Contact {email}",
+  "@contactUs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "ppCollectTitle": "What we collect",
+  "ppCollectBody": "Water entries, reminder responses and settings you create. Optional profile details (name, age, weight, country, time zone) only if you enter them. If you create an account: your email address. We do not collect location, contacts or advertising identifiers.",
+  "ppUseTitle": "How we use it",
+  "ppUseBody": "Only to provide the app's features: tracking, reminders, reports and — if you sign in — backup and sync between your devices.",
+  "ppStorageTitle": "Where it is stored",
+  "ppStorageBody": "On your device. If you sign in, a copy is stored in our cloud database (Supabase), protected so that only your account can access your records. Sign-in tokens are kept in the device's secure storage.",
+  "ppSharingTitle": "Sharing",
+  "ppSharingBody": "We never sell your personal or hydration data and do not share it for advertising.",
+  "ppRightsTitle": "Your choices",
+  "ppRightsBody": "You can use the app without an account, export your data as CSV at any time, and delete your account and all cloud data from Settings → Delete account.",
+  "ppMedicalTitle": "Not medical advice",
+  "ppMedicalBody": "HydraTrack is a habit tracker, not a medical device, and does not provide medical recommendations.",
+  "ppChildrenTitle": "Children",
+  "ppChildrenBody": "The app is not directed at children under 13 and accounts should be created by an adult.",
+  "tcUseTitle": "Using HydraTrack",
+  "tcUseBody": "HydraTrack is provided free of charge for personal use. Do not misuse the service or attempt to access other users' data.",
+  "tcMedicalTitle": "Health disclaimer",
+  "tcMedicalBody": "Targets and reminders are set by you. The app does not diagnose, treat or give medical advice. Follow your doctor's guidance.",
+  "tcAccountTitle": "Your account",
+  "tcAccountBody": "You are responsible for keeping your password safe. You may delete your account at any time.",
+  "tcLiabilityTitle": "Availability",
+  "tcLiabilityBody": "Reminders depend on your phone's notification and battery settings; we cannot guarantee delivery of every notification.",
+  "tcChangesTitle": "Changes",
+  "tcChangesBody": "We may update these terms; significant changes will be shown in the app."
+}

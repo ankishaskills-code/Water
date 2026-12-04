@@ -1,0 +1,109 @@
+# HydraTrack – Development Status
+
+Last updated: 2026-12-04
+
+Legend: ✅ implemented and verified by automated tests · 🟡 implemented, needs on-device verification · ⛔ blocked / not done
+
+## Phase status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Project setup, feature structure, theme (light/dark/system), GoRouter, Drift schema | ✅ |
+| 2 | Onboarding (all fields optional, doctor-prescribed target), guest mode | ✅ (widget smoke test) |
+| 3 | Water logging: quick add, custom, containers, edit/delete, historical entries, notes, undo, duplicate protection | ✅ |
+| 4 | Reminder engine: Reminder Until Done, repeats, snooze, skip, quiet hours, weekend mode, goal stop, midnight, missed, time zone, iOS budget | ✅ logic · 🟡 real OS delivery |
+| 5 | Notification actions (Done/Snooze/Skip, foreground and background), tap → reminder screen, permission guide | ✅ logic · 🟡 on device |
+| 6 | Analytics (daily/weekly/monthly/yearly), hydration calendar, reminder history | ✅ |
+| 7 | Supabase schema + RLS, offline sync queue, push/pull, last-write-wins conflicts, auth, account deletion | ✅ (fake remote + real Postgres) · 🟡 live Supabase project |
+| 8 | Settings, profile, containers, CSV export, privacy/terms, English + Hindi | ✅ |
+| 9 | Branding (icon, adaptive icon, splash, notification icon), native Android/iOS configuration | ✅ generated · 🟡 not compiled |
+| 10 | Android release build | ⛔ see Known limitations #1 |
+
+## Test report
+
+### Automated (run: `flutter test`)
+
+50 tests, **all passing**. `flutter analyze`: **no issues**.
+
+| Suite | Tests | Covers |
+|---|---|---|
+| `test/unit/reminder_planner_test.dart` | 16 | slot generation; repeats never overlap the next slot; repeat off; done/skipped/missed get no alerts; snooze (including past the next slot); quiet hours (including across midnight); weekend modes; 60-notification budget; deterministic, unique IDs; nothing in the past; validation |
+| `test/unit/reminder_engine_test.dart` | 13 | idempotent sync (no duplicates); **dismissal ≠ done** (repeats continue); DONE logs once; default amount; **concurrent DONE from two isolates logs once**; SNOOZE; SKIP; unanswered → missed; goal reached stops reminders; midnight rollover; back-fill after app was closed; time-zone change; disable cancels all |
+| `test/unit/water_log_and_analytics_test.dart` | 12 | add/total; double-tap duplicate guard; validation; historical entries; edit across days; tombstone delete + undo; past targets preserved; target bounds; containers CRUD; weekly/monthly/yearly analytics; day-key helpers |
+| `test/unit/sync_service_test.dart` | 7 | guest data uploaded on sign-in without duplicates; offline queue + retry; second device receives history/settings/reminder status; last-write-wins both ways; delete propagation; user isolation; guest mode stays local; account deletion |
+| `test/widget/app_smoke_test.dart` | 2 | the real app boots (router, providers, coordinator, reminder engine): first launch → onboarding; dashboard quick add writes a real log and reschedules reminders |
+
+### Database (run: `supabase/tests/run_local.sh`)
+
+The migration was executed on **PostgreSQL 16**, with the Supabase `auth` schema and roles emulated. Result: `ALL RLS / SCHEMA CHECKS PASSED`.
+
+Checked:
+- natural-key upsert gives no duplicate reminder events;
+- stale writes are ignored;
+- check constraints are enforced;
+- user B can neither read nor write user A's rows;
+- the anon role is denied;
+- `delete_my_account()` deletes only the caller and cascades all their data.
+
+### Not yet verified (must be done on real devices before release)
+
+- [ ] Android 13/14/15: notification permission prompt, exact-alarm settings screen, delivery at the exact minute in Doze, action buttons with the app killed, restore after reboot.
+- [ ] Android OEM battery savers (Xiaomi/Samsung/Oppo/Vivo).
+- [ ] iOS 17/18: permission, action buttons from lock screen, background action handling, 64-notification rolling window over several days, Focus/Time Sensitive.
+- [ ] Live Supabase project: sign-up/sign-in, email confirmation, sync between two physical devices, account deletion.
+- [ ] Hindi UI review by a native speaker; layout on small screens and large font sizes.
+- [ ] Accessibility pass (TalkBack/VoiceOver labels, contrast).
+
+## Known limitations
+
+1. **The Android APK/AAB was not built in this environment.** Installing the Android SDK requires accepting the Android SDK license, which was not done without the owner's consent. Build locally with `flutter build apk --release` (README §6). The Gradle, manifest and desugaring configuration are in place but have not yet been compiled.
+2. **The iOS build needs macOS and Xcode.** The configuration is prepared (AppDelegate plugin registrant for background actions, notification delegate, display name) but has not been compiled.
+3. **Reminder delivery depends on the OS.** On Android without exact-alarm permission, or with aggressive OEM battery savers, reminders can be late. The in-app permission guide covers this. On iOS, reminders are planned 2 days ahead (max 60), so if the app is not opened for more than 2 days, reminders stop until the next launch. This is an iOS limit; the plan refreshes whenever the app opens or an action runs.
+4. **iOS background actions.** Done/Snooze/Skip from a notification run in a background isolate. iOS gives this limited time, and the work is a few small SQLite writes.
+5. **Sync conflicts are resolved by last write wins** (per row, by `updated_at`), with device clocks assumed reasonably correct. There is no field-level merge.
+6. **Time zones.** The day boundary is local midnight on the device. Past days keep their stored local date and do not shift when you travel.
+7. **Email/password auth only.** Social login is not included, since it needs provider credentials and store configuration.
+8. **The privacy policy and terms are in-app texts.** Host them at a public URL for the stores (`PRIVACY_POLICY_URL`) and have them reviewed for your jurisdiction.
+
+## Configuration the owner must provide
+
+| Item | Where | Needed for |
+|---|---|---|
+| Supabase URL + publishable key | `env.json` (copy `env.example.json`) | cloud sync / accounts (optional) |
+| Apply SQL migration | Supabase SQL editor or `supabase db push` | cloud sync |
+| Email auth provider settings | Supabase Dashboard → Authentication | sign-up |
+| Android upload keystore | `android/key.properties` | Play release |
+| Apple Team / Bundle ID, optional Time Sensitive capability | Xcode | App Store release |
+| Privacy policy URL, support email | `env.json` | store listings, in-app links |
+
+Never put the Supabase **service-role** key in the app or in `env.json`.
+
+## Store release checklist
+
+### Common
+- [ ] Complete the device test list above.
+- [ ] Final app name, icon and screenshots (phone; plus tablet if supported) in English and Hindi.
+- [ ] Host the privacy policy and set `PRIVACY_POLICY_URL`. Set `SUPPORT_EMAIL`.
+- [ ] Bump `version:` in `pubspec.yaml`.
+- [ ] Build with `--dart-define-from-file=env.json` (production values).
+
+### Google Play
+- [ ] Own application ID and upload keystore (`key.properties`). Enable Play App Signing.
+- [ ] `flutter build appbundle --release`.
+- [ ] Exact alarm declaration: the core feature is user-configured reminders (`SCHEDULE_EXACT_ALARM`).
+- [ ] Data safety form:
+  - Collected (only if the user signs in): email (account), health info, i.e. water intake (app functionality).
+  - Optional profile data (name, age, weight, country).
+  - Encrypted in transit. Users can request deletion in-app.
+  - Not shared and not sold.
+- [ ] Health apps declaration: general wellness, not a medical device.
+- [ ] Target API level meets the current Play requirement.
+- [ ] Content rating questionnaire.
+
+### Apple App Store
+- [ ] Bundle ID, signing, and capabilities: Push Notifications is **not** needed; Time Sensitive is optional.
+- [ ] `flutter build ipa --release`.
+- [ ] App Privacy "nutrition label" matching the Play data safety answers. No tracking.
+- [ ] In-app account deletion: present (Settings → Delete account).
+- [ ] Review notes: guest mode needs no login; explain the reminder actions.
+- [ ] Medical disclaimer in the description (not a medical device).
