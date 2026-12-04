@@ -16,8 +16,8 @@ Legend: ✅ implemented and verified by automated tests · 🟡 implemented, nee
 | 6 | Analytics (daily/weekly/monthly/yearly), hydration calendar, reminder history | ✅ |
 | 7 | Supabase schema + RLS, offline sync queue, push/pull, last-write-wins conflicts, auth, account deletion | ✅ (fake remote + real Postgres) · 🟡 live Supabase project |
 | 8 | Settings, profile, containers, CSV export, privacy/terms, English + Hindi | ✅ |
-| 9 | Branding (icon, adaptive icon, splash, notification icon), native Android/iOS configuration | ✅ generated · 🟡 not compiled |
-| 10 | Android release build | ⛔ see Known limitations #1 |
+| 9 | Branding (icon, adaptive icon, splash, notification icon), native Android/iOS configuration | ✅ Android compiled · 🟡 iOS not compiled |
+| 10 | Android release build | ✅ `app-release.apk` built (debug-signed, see below) |
 
 ## Test report
 
@@ -56,7 +56,12 @@ Checked:
 
 ## Known limitations
 
-1. **The Android APK/AAB was not built in this environment.** Installing the Android SDK requires accepting the Android SDK license, which was not done without the owner's consent. Build locally with `flutter build apk --release` (README §6). The Gradle, manifest and desugaring configuration are in place but have not yet been compiled.
+1. **The Android release APK is built but signed with the debug key.** It was built with `flutter build apk --release` on 2026-12-04 (69.5 MB, arm64-v8a, armeabi-v7a and x86_64).
+   - Verified in the APK: package `com.hydratrack.hydratrack`, label HydraTrack, compileSdk 37 / targetSdk 36 / minSdk 23.
+   - Permissions present: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, SCHEDULE_EXACT_ALARM, VIBRATE, INTERNET, ACCESS_NETWORK_STATE.
+   - The three notification receivers are present, including the boot receiver, and the `ic_stat_drop` notification icon survived resource shrinking.
+   - It is fine for installing on test phones. For Play, sign with your own upload key (`android/key.properties`) and build an `appbundle`.
+   - It was built without `env.json`, so it runs in local-only mode with no cloud sync.
 2. **The iOS build needs macOS and Xcode.** The configuration is prepared (AppDelegate plugin registrant for background actions, notification delegate, display name) but has not been compiled.
 3. **Reminder delivery depends on the OS.** On Android without exact-alarm permission, or with aggressive OEM battery savers, reminders can be late. The in-app permission guide covers this. On iOS, reminders are planned 2 days ahead (max 60), so if the app is not opened for more than 2 days, reminders stop until the next launch. This is an iOS limit; the plan refreshes whenever the app opens or an action runs.
 4. **iOS background actions.** Done/Snooze/Skip from a notification run in a background isolate. iOS gives this limited time, and the work is a few small SQLite writes.
