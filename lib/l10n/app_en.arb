@@ -206,6 +206,19 @@
   "stepExactBody": "Lets reminders fire at the exact minute. Without it Android may delay them by several minutes.",
   "stepFullScreenTitle": "3. Full-screen alarm",
   "stepFullScreenBody": "Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for Water Reminder.",
+  "alarmTitle": "Time to drink water",
+  "alarmSubtitle": "Drink {amount} · {time} reminder",
+  "@alarmSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAmount": "Drank a different amount?",
   "alarmUntilDone": "This alarm keeps ringing until you tap Done. Snooze only delays it.",
   "testAlarmTitle": "Test the alarm",
   "alarmSound": "Alarm sound",

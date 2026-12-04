@@ -410,6 +410,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'इससे रिमाइंडर अलार्म की तरह बजता है और लॉक स्क्रीन पर दिखता है। Android 14 और नए में Water Reminder के लिए \"फ़ुल स्क्रीन सूचनाएँ\" चालू रखें।';
 
   @override
+  String get alarmTitle => 'पानी पीने का समय';
+
+  @override
+  String alarmSubtitle(String amount, String time) {
+    return '$amount पानी पिएँ · $time का रिमाइंडर';
+  }
+
+  @override
+  String get changeAmount => 'कम या ज़्यादा पिया?';
+
+  @override
   String get alarmUntilDone =>
       'यह अलार्म तब तक बजता रहेगा जब तक आप \"हो गया\" नहीं दबाते। स्नूज़ सिर्फ़ इसे थोड़ी देर के लिए टालता है।';
 

@@ -812,6 +812,24 @@ abstract class AppLocalizations {
   /// **'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for Water Reminder.'**
   String get stepFullScreenBody;
 
+  /// No description provided for @alarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to drink water'**
+  String get alarmTitle;
+
+  /// No description provided for @alarmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink {amount} · {time} reminder'**
+  String alarmSubtitle(String amount, String time);
+
+  /// No description provided for @changeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Drank a different amount?'**
+  String get changeAmount;
+
   /// No description provided for @alarmUntilDone.
   ///
   /// In en, this message translates to:

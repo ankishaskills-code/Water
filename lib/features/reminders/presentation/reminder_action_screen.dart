@@ -11,6 +11,7 @@ import '../../../services/reminder/reminder_engine.dart';
 import '../../../services/reminder/reminder_models.dart';
 import '../../../shared/providers.dart';
 import '../../../shared/widgets/common.dart';
+import 'widgets/alarm_ring_view.dart';
 
 /// The alarm screen. Opened by tapping a reminder, or full screen over the
 /// lock screen when the alarm fires: confirm with the amount actually drunk,
@@ -39,6 +40,10 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
   bool _busy = false;
 
   bool _ringing = false;
+
+  /// Alarm mode shows the big ringing screen; this switches to the full
+  /// form (choose another amount).
+  bool _detailed = false;
 
   @override
   void initState() {
@@ -106,6 +111,33 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
     final snoozeMin = schedule?.snoozeMinutes ?? 10;
     final closed =
         status == ReminderStatus.done || status == ReminderStatus.skipped;
+
+    if (widget.alarm && !closed && status.isOpen && !_detailed) {
+      return AlarmRingView(
+        title: l.alarmTitle,
+        subtitle: l.alarmSubtitle(
+          Fmt.ml(amount),
+          Fmt.minute(context, widget.slot),
+        ),
+        primaryLabel: l.doneWithAmount(Fmt.ml(amount)),
+        primaryIcon: Icons.check_circle,
+        busy: _busy,
+        onPrimary: () => _run(
+          (e) => e.markDone(widget.day, widget.slot, amountMl: amount),
+          l.addedAmount(Fmt.ml(amount)),
+        ),
+        secondaryLabel: l.snoozeMinutes(snoozeMin),
+        onSecondary: () => _run(
+          (e) => e.snooze(widget.day, widget.slot),
+          l.snoozedFor(snoozeMin),
+        ),
+        footer: TextButton(
+          style: TextButton.styleFrom(foregroundColor: Colors.white70),
+          onPressed: () => setState(() => _detailed = true),
+          child: Text(l.changeAmount),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l.reminderTitle)),

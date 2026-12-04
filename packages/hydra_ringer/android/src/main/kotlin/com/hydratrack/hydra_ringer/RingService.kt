@@ -180,10 +180,23 @@ class RingService : Service() {
 
     private fun buildNotification(id: Int, title: String, body: String): Notification {
         val nm = getSystemService(NotificationManager::class.java)
+        val manual = id == MANUAL
+        val channel = if (manual) CHANNEL_QUIET else CHANNEL_ALARM
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm?.deleteNotificationChannel(OLD_CHANNEL)
+            // Reminder rings: high importance (silent; the service plays the
+            // tone) so the full-screen alarm can open over the lock screen.
             nm?.createNotificationChannel(
-                NotificationChannel(CHANNEL, CHANNEL_NAME, NotificationManager.IMPORTANCE_LOW)
-                    .apply { setSound(null, null); enableVibration(false) }
+                NotificationChannel(
+                    channel,
+                    if (manual) CHANNEL_QUIET_NAME else CHANNEL_ALARM_NAME,
+                    if (manual) NotificationManager.IMPORTANCE_LOW
+                    else NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
             )
         }
         // Tapping opens the same screen as the reminder (Done / Snooze).
@@ -195,7 +208,7 @@ class RingService : Service() {
         val icon = resources.getIdentifier("ic_stat_drop", "drawable", packageName)
             .takeIf { it != 0 } ?: applicationInfo.icon
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL)
+            Notification.Builder(this, channel)
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
@@ -206,6 +219,15 @@ class RingService : Service() {
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
             .setContentIntent(open)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+        // The reminder's full-screen intent opens the alarm screen (Done /
+        // Snooze) over the lock screen; offering it again here covers phones
+        // that did not open it for the (silent) reminder notification.
+        if (!manual) {
+            (reminder?.fullScreenIntent ?: reminder?.contentIntent)?.let {
+                b.setFullScreenIntent(it, true)
+            }
+        }
         reminder?.actions?.forEach { b.addAction(it) }
         hasActions = id == MANUAL || reminder != null
         return b.build()
@@ -241,8 +263,11 @@ class RingService : Service() {
         private const val EXTRA_BODY = "body"
         private const val MANUAL = Int.MIN_VALUE
         private const val NOTIF_ID = 777001
-        private const val CHANNEL = "hydration_ringing"
-        private const val CHANNEL_NAME = "Alarm ringing"
+        private const val OLD_CHANNEL = "hydration_ringing"
+        private const val CHANNEL_ALARM = "hydration_ringing_alarm"
+        private const val CHANNEL_ALARM_NAME = "Alarm ringing"
+        private const val CHANNEL_QUIET = "hydration_ringing_quiet"
+        private const val CHANNEL_QUIET_NAME = "Alarm screen open"
         private const val CHECK_MS = 1500L
         /** Time for the reminder notification itself to be posted. */
         private const val GRACE_MS = 6000L

@@ -410,6 +410,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for Water Reminder.';
 
   @override
+  String get alarmTitle => 'Time to drink water';
+
+  @override
+  String alarmSubtitle(String amount, String time) {
+    return 'Drink $amount · $time reminder';
+  }
+
+  @override
+  String get changeAmount => 'Drank a different amount?';
+
+  @override
   String get alarmUntilDone =>
       'This alarm keeps ringing until you tap Done. Snooze only delays it.';
 

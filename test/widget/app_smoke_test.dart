@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydratrack/features/reminders/presentation/widgets/alarm_ring_view.dart';
 import 'package:hydratrack/app.dart';
 import 'package:hydratrack/core/time/clock.dart';
 import 'package:hydratrack/database/app_database.dart';
@@ -134,7 +135,7 @@ void main() {
     final (db, gw) = await _boot(tester, onboarded: true);
     appRouter.push('${Routes.reminder('2026-12-04', 600)}?alarm=1');
     await _settle(tester, 5);
-    expect(find.byIcon(Icons.alarm), findsOneWidget, reason: 'ringing');
+    expect(find.byType(AlarmRingView), findsOneWidget, reason: 'ringing');
     expect(find.text('Skip'), findsNothing);
     expect(find.textContaining('Done'), findsWidgets);
     expect(find.textContaining('Snooze'), findsWidgets);
