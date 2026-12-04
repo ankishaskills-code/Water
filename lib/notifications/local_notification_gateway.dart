@@ -89,7 +89,7 @@ class LocalNotificationGateway implements NotificationGateway {
   bool get _ring => Platform.isAndroid && (_exactAllowed ?? false);
 
   @override
-  String get alertStyle => _ring ? 'ring' : 'sound';
+  String get alertStyle => _ring ? 'ring2' : 'sound2';
 
   @override
   int get budget => Platform.isIOS ? 60 : 200;
@@ -210,10 +210,12 @@ class LocalNotificationGateway implements NotificationGateway {
     return await _android?.requestFullScreenIntentPermission() ?? false;
   }
 
-  /// Alarm-clock scheduling (exempt from Doze, shows the alarm icon) when
-  /// exact alarms are allowed; otherwise the OS may delay reminders.
+  /// Exact, Doze-proof scheduling when exact alarms are allowed; otherwise
+  /// the OS may delay reminders. Not `alarmClock`: that would replace the
+  /// user's own alarm as the phone's "next alarm" (and tapping it there
+  /// would open this app).
   AndroidScheduleMode get _scheduleMode => (_exactAllowed ?? false)
-      ? AndroidScheduleMode.alarmClock
+      ? AndroidScheduleMode.exactAllowWhileIdle
       : AndroidScheduleMode.inexactAllowWhileIdle;
 
   AndroidNotificationDetails _alarmDetails({

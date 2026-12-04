@@ -34,8 +34,8 @@ data class RingEntry(
 }
 
 /**
- * Alarm-clock alarms (exempt from Doze, allowed to start the ringing
- * service) that fire together with the reminder notifications. Stored so
+ * Exact alarms (fire in Doze, allowed to start the ringing service) that
+ * fire together with the reminder notifications. Stored so
  * they can be restored after a reboot or an app update.
  */
 object RingScheduler {
@@ -64,11 +64,11 @@ object RingScheduler {
 
     private fun arm(c: Context, e: RingEntry): Boolean {
         val am = c.getSystemService(AlarmManager::class.java) ?: return false
-        val show = c.packageManager.getLaunchIntentForPackage(c.packageName)?.let {
-            PendingIntent.getActivity(c, 0, it, PendingIntent.FLAG_IMMUTABLE)
-        }
+        // Exact and allowed in Doze, but NOT an "alarm clock": those take over
+        // the phone's "next alarm" (status bar, lock screen, Clock tile) and
+        // would hide the user's own wake-up alarm.
         return try {
-            am.setAlarmClock(AlarmManager.AlarmClockInfo(e.atMs, show), operation(c, e.id))
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.atMs, operation(c, e.id))
             true
         } catch (_: SecurityException) {
             false
