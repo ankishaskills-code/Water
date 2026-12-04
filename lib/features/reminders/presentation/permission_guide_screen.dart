@@ -7,19 +7,22 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../notifications/local_notification_gateway.dart';
 import '../../../services/app_coordinator.dart';
+import '../../../services/reminder/notification_texts.dart';
 import '../../../shared/providers.dart';
 import '../../../shared/widgets/common.dart';
 
 final _capsProvider =
-    FutureProvider.autoDispose<(NotificationCapabilities?, bool?)>((ref) async {
+    FutureProvider.autoDispose<(NotificationCapabilities?, bool?, int?)>((
+      ref,
+    ) async {
       final gw = ref.watch(notificationGatewayProvider);
-      if (gw is! LocalNotificationGateway) return (null, null);
+      if (gw is! LocalNotificationGateway) return (null, null, null);
       final caps = await gw.capabilities();
       bool? batteryOk;
       if (Platform.isAndroid) {
         batteryOk = await Permission.ignoreBatteryOptimizations.isGranted;
       }
-      return (caps, batteryOk);
+      return (caps, batteryOk, await gw.scheduledReminderCount());
     });
 
 /// Step-by-step guide that checks the real permission state and links to the
@@ -44,7 +47,7 @@ class PermissionGuideScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
         data: (data) {
-          final (c, battery) = data;
+          final (c, battery, alarms) = data;
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -110,6 +113,35 @@ class PermissionGuideScreen extends ConsumerWidget {
                   action: l.openSettings,
                   onTap: openAppSettings,
                 ),
+              if (gw is LocalNotificationGateway) ...[
+                _Step(
+                  ok: alarms == null ? null : alarms > 0,
+                  title: l.testAlarmTitle,
+                  body: [
+                    l.testAlarmBody,
+                    if (alarms != null)
+                      alarms > 0
+                          ? l.alarmsScheduled(alarms)
+                          : l.noAlarmsScheduled,
+                  ].join('\n\n'),
+                  action: l.testAlarmButton,
+                  alwaysShowAction: true,
+                  onTap: () async {
+                    final texts = NotificationTexts.of(
+                      ref.read(preferencesProvider).value?.localeCode ??
+                          'system',
+                    );
+                    await gw.scheduleTestAlarm(
+                      title: l.testAlarmNotifTitle,
+                      body: l.testAlarmNotifBody,
+                      stopLabel: l.stop,
+                      channelName: texts.channelName,
+                      channelDescription: texts.channelDescription,
+                    );
+                    if (context.mounted) context.toast(l.testAlarmScheduled);
+                  },
+                ),
+              ],
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: refresh,
@@ -131,7 +163,9 @@ class _Step extends StatelessWidget {
     required this.body,
     this.action,
     this.onTap,
+    this.alwaysShowAction = false,
   });
+  final bool alwaysShowAction;
   final bool? ok;
   final String title;
   final String body;
@@ -167,7 +201,9 @@ class _Step extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(body),
-              if (action != null && onTap != null && ok != true) ...[
+              if (action != null &&
+                  onTap != null &&
+                  (ok != true || alwaysShowAction)) ...[
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerRight,

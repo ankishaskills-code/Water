@@ -806,6 +806,60 @@ abstract class AppLocalizations {
   /// **'This alarm keeps ringing until you tap Done. Snooze only delays it.'**
   String get alarmUntilDone;
 
+  /// No description provided for @testAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the alarm'**
+  String get testAlarmTitle;
+
+  /// No description provided for @testAlarmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings a real reminder alarm in 10 seconds. Lock your phone after tapping to check the lock screen too. Nothing is logged.'**
+  String get testAlarmBody;
+
+  /// No description provided for @testAlarmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring in 10 seconds'**
+  String get testAlarmButton;
+
+  /// No description provided for @testAlarmScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm in 10 seconds — lock your phone now.'**
+  String get testAlarmScheduled;
+
+  /// No description provided for @testAlarmNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HydraTrack test alarm 💧'**
+  String get testAlarmNotifTitle;
+
+  /// No description provided for @testAlarmNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders will ring like this. Tap Stop.'**
+  String get testAlarmNotifBody;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @alarmsScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder alarms set on this phone: {count}'**
+  String alarmsScheduled(int count);
+
+  /// No description provided for @noAlarmsScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder alarms are set. Check that reminders are on and today\'s goal is not yet reached.'**
+  String get noAlarmsScheduled;
+
   /// No description provided for @stepBatteryTitle.
   ///
   /// In en, this message translates to:

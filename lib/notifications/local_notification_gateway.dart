@@ -182,6 +182,97 @@ class LocalNotificationGateway implements NotificationGateway {
     return await _android?.requestFullScreenIntentPermission() ?? false;
   }
 
+  /// Alarm-clock scheduling (exempt from Doze, shows the alarm icon) when
+  /// exact alarms are allowed; otherwise the OS may delay reminders.
+  AndroidScheduleMode get _scheduleMode => (_exactAllowed ?? false)
+      ? AndroidScheduleMode.alarmClock
+      : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  AndroidNotificationDetails _alarmDetails({
+    required String channelName,
+    required String channelDescription,
+    required String groupKey,
+    required List<AndroidNotificationAction> actions,
+    Duration? timeoutAfter,
+  }) => AndroidNotificationDetails(
+    ReminderActions.channelId,
+    channelName,
+    channelDescription: channelDescription,
+    importance: Importance.max,
+    priority: Priority.max,
+    category: AndroidNotificationCategory.alarm,
+    // Alarm behaviour: alarm tone on the alarm stream (plays in silent mode
+    // like an alarm clock), repeating until answered, vibration, full screen
+    // over the lock screen.
+    playSound: true,
+    sound: const UriAndroidNotificationSound(
+      'content://settings/system/alarm_alert',
+    ),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+    additionalFlags: Int32List.fromList(const [_flagInsistent]),
+    enableVibration: true,
+    vibrationPattern: Int64List.fromList(const [0, 800, 500, 800, 500, 800]),
+    fullScreenIntent: true,
+    visibility: NotificationVisibility.public,
+    icon: 'ic_stat_drop',
+    color: const Color(0xFF1E88E5),
+    groupKey: groupKey,
+    timeoutAfter: timeoutAfter?.inMilliseconds,
+    // Cannot be swiped away: only Done / Snooze (or reaching the goal)
+    // clear a reminder.
+    ongoing: true,
+    autoCancel: false,
+    actions: actions,
+  );
+
+  /// Id outside the reminder id range (max ≈ 46 million).
+  static const testAlarmId = 999999999;
+
+  /// Fires one real alarm after [delay] so the user can check sound, lock
+  /// screen and permissions. It carries no reminder payload, so it never
+  /// changes any data.
+  Future<void> scheduleTestAlarm({
+    required String title,
+    required String body,
+    required String stopLabel,
+    required String channelName,
+    required String channelDescription,
+    Duration delay = const Duration(seconds: 10),
+  }) async {
+    await _refreshExact();
+    await plugin.zonedSchedule(
+      id: testAlarmId,
+      scheduledDate: tz.TZDateTime.now(tz.local).add(delay),
+      notificationDetails: NotificationDetails(
+        android: _alarmDetails(
+          channelName: channelName,
+          channelDescription: channelDescription,
+          groupKey: 'hydratrack.test',
+          actions: [
+            AndroidNotificationAction(
+              'hydra_test_stop',
+              stopLabel,
+              cancelNotification: true,
+            ),
+          ],
+        ),
+        iOS: const DarwinNotificationDetails(
+          interruptionLevel: InterruptionLevel.timeSensitive,
+          presentAlert: true,
+          presentBanner: true,
+          presentSound: true,
+        ),
+      ),
+      androidScheduleMode: _scheduleMode,
+      title: title,
+      body: body,
+    );
+  }
+
+  /// How many reminder alarms are currently registered with the OS.
+  Future<int> scheduledReminderCount() async =>
+      (await pending()).where((o) => o.id != testAlarmId).length;
+
   Future<NotificationAppLaunchDetails?> launchDetails() =>
       plugin.getNotificationAppLaunchDetails();
 
@@ -212,34 +303,11 @@ class LocalNotificationGateway implements NotificationGateway {
     NotificationContent c,
     ReminderPayload payload,
   ) async {
-    final android = AndroidNotificationDetails(
-      ReminderActions.channelId,
-      c.channelName,
+    final android = _alarmDetails(
+      channelName: c.channelName,
       channelDescription: c.channelDescription,
-      importance: Importance.max,
-      priority: Priority.max,
-      category: AndroidNotificationCategory.alarm,
-      // Alarm behaviour: alarm tone on the alarm stream (plays in silent
-      // mode like an alarm clock), repeating until answered, vibration,
-      // full screen over the lock screen.
-      playSound: true,
-      sound: const UriAndroidNotificationSound(
-        'content://settings/system/alarm_alert',
-      ),
-      audioAttributesUsage: AudioAttributesUsage.alarm,
-      additionalFlags: Int32List.fromList(const [_flagInsistent]),
-      enableVibration: true,
-      vibrationPattern: Int64List.fromList(const [0, 800, 500, 800, 500, 800]),
-      fullScreenIntent: true,
-      visibility: NotificationVisibility.public,
-      icon: 'ic_stat_drop',
-      color: const Color(0xFF1E88E5),
       groupKey: 'hydratrack.reminders.${n.eventKey}',
-      timeoutAfter: c.timeoutAfter?.inMilliseconds,
-      // Cannot be swiped away: only Done / Snooze (or drinking enough to
-      // reach the goal) clear a reminder.
-      ongoing: true,
-      autoCancel: false,
+      timeoutAfter: c.timeoutAfter,
       actions: [
         AndroidNotificationAction(
           ReminderActions.done,
@@ -262,9 +330,7 @@ class LocalNotificationGateway implements NotificationGateway {
       presentList: true,
       presentSound: true,
     );
-    final mode = (_exactAllowed ?? false)
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle;
+    final mode = _scheduleMode;
     await plugin.zonedSchedule(
       id: n.id,
       scheduledDate: tz.TZDateTime.from(n.fireAt, tz.local),

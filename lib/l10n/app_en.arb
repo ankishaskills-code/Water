@@ -205,6 +205,22 @@
   "stepFullScreenTitle": "3. Full-screen alarm",
   "stepFullScreenBody": "Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for HydraTrack.",
   "alarmUntilDone": "This alarm keeps ringing until you tap Done. Snooze only delays it.",
+  "testAlarmTitle": "Test the alarm",
+  "testAlarmBody": "Rings a real reminder alarm in 10 seconds. Lock your phone after tapping to check the lock screen too. Nothing is logged.",
+  "testAlarmButton": "Ring in 10 seconds",
+  "testAlarmScheduled": "Test alarm in 10 seconds — lock your phone now.",
+  "testAlarmNotifTitle": "HydraTrack test alarm 💧",
+  "testAlarmNotifBody": "Your reminders will ring like this. Tap Stop.",
+  "stop": "Stop",
+  "alarmsScheduled": "Reminder alarms set on this phone: {count}",
+  "@alarmsScheduled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAlarmsScheduled": "No reminder alarms are set. Check that reminders are on and today's goal is not yet reached.",
   "stepBatteryTitle": "4. Battery: unrestricted",
   "stepBatteryBody": "In App info → Battery, choose \"Unrestricted\" so the system does not stop reminders.",
   "stepOemTitle": "5. Phone-specific settings",

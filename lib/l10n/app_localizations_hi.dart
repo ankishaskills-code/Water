@@ -407,6 +407,38 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह अलार्म तब तक बजता रहेगा जब तक आप \"हो गया\" नहीं दबाते। स्नूज़ सिर्फ़ इसे थोड़ी देर के लिए टालता है।';
 
   @override
+  String get testAlarmTitle => 'अलार्म जाँचें';
+
+  @override
+  String get testAlarmBody =>
+      '10 सेकंड में असली रिमाइंडर अलार्म बजेगा। टैप करने के बाद फ़ोन लॉक कर दें ताकि लॉक स्क्रीन भी जाँच सकें। कुछ दर्ज नहीं होगा।';
+
+  @override
+  String get testAlarmButton => '10 सेकंड में बजाएँ';
+
+  @override
+  String get testAlarmScheduled =>
+      '10 सेकंड में टेस्ट अलार्म — अभी फ़ोन लॉक करें।';
+
+  @override
+  String get testAlarmNotifTitle => 'HydraTrack टेस्ट अलार्म 💧';
+
+  @override
+  String get testAlarmNotifBody => 'आपके रिमाइंडर ऐसे ही बजेंगे। रोकें दबाएँ।';
+
+  @override
+  String get stop => 'रोकें';
+
+  @override
+  String alarmsScheduled(int count) {
+    return 'इस फ़ोन पर लगे रिमाइंडर अलार्म: $count';
+  }
+
+  @override
+  String get noAlarmsScheduled =>
+      'कोई रिमाइंडर अलार्म नहीं लगा है। देखें कि रिमाइंडर चालू हैं और आज का लक्ष्य अभी पूरा नहीं हुआ है।';
+
+  @override
   String get stepBatteryTitle => '4. बैटरी: अप्रतिबंधित';
 
   @override

@@ -407,6 +407,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'This alarm keeps ringing until you tap Done. Snooze only delays it.';
 
   @override
+  String get testAlarmTitle => 'Test the alarm';
+
+  @override
+  String get testAlarmBody =>
+      'Rings a real reminder alarm in 10 seconds. Lock your phone after tapping to check the lock screen too. Nothing is logged.';
+
+  @override
+  String get testAlarmButton => 'Ring in 10 seconds';
+
+  @override
+  String get testAlarmScheduled =>
+      'Test alarm in 10 seconds — lock your phone now.';
+
+  @override
+  String get testAlarmNotifTitle => 'HydraTrack test alarm 💧';
+
+  @override
+  String get testAlarmNotifBody =>
+      'Your reminders will ring like this. Tap Stop.';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String alarmsScheduled(int count) {
+    return 'Reminder alarms set on this phone: $count';
+  }
+
+  @override
+  String get noAlarmsScheduled =>
+      'No reminder alarms are set. Check that reminders are on and today\'s goal is not yet reached.';
+
+  @override
   String get stepBatteryTitle => '4. Battery: unrestricted';
 
   @override

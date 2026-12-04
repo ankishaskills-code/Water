@@ -19,7 +19,7 @@ Legend: ✅ implemented and verified by automated tests · 🟡 implemented, nee
 | 9 | Branding (icon, adaptive icon, splash, notification icon), native Android/iOS configuration | ✅ Android compiled · 🟡 iOS not compiled |
 | 10 | Android release build | ✅ `app-release.apk` built (debug-signed, see below) |
 | 11 | Anonymous usage stats (opt-out, forget on opt-out), owner analytics views, Android update notice from GitHub Releases, local DB schema v2 migration | ✅ logic, UI and SQL · 🟡 needs the owner's Supabase project and a first GitHub Release |
-| 12 | Alarm-style reminders (Android): alarm tone on the alarm stream repeating until answered (FLAG_INSISTENT), vibration, full screen over the lock screen only while ringing, cannot be swiped away; Skip removed everywhere (old Skip buttons are ignored); old alerts re-created | ✅ logic and tests · 🟡 must be tried on a real phone |
+| 12 | Alarm-style reminders (Android): scheduled as alarm clocks (`USE_EXACT_ALARM`, exempt from Doze); a "Test alarm" button and a count of alarms set on the phone in the setup guide; alarm tone on the alarm stream repeating until answered (FLAG_INSISTENT), vibration, full screen over the lock screen only while ringing, cannot be swiped away; Skip removed everywhere (old Skip buttons are ignored); old alerts re-created | ✅ logic and tests · 🟡 must be tried on a real phone |
 
 ## Test report
 
@@ -101,6 +101,7 @@ Never put the Supabase **service-role** key in the app or in `env.json`.
 - [ ] Own application ID and upload keystore (`key.properties`). Enable Play App Signing.
 - [ ] `flutter build appbundle --release`.
 - [ ] Exact alarm declaration: the core feature is user-configured reminders (`SCHEDULE_EXACT_ALARM`).
+- [ ] `USE_EXACT_ALARM` declaration: Play allows it only for alarm clock / calendar-type apps. Otherwise remove it and rely on `SCHEDULE_EXACT_ALARM` plus the guide step.
 - [ ] Full-screen intent declaration (`USE_FULL_SCREEN_INTENT`): Play allows it only for alarm/calling apps. Declare the reminders as user-set alarms; if refused, Play revokes the permission and reminders show as heads-up notifications instead.
 - [ ] Data safety form:
   - Collected (only if the user signs in): email (account), health info, i.e. water intake (app functionality).
