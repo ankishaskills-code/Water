@@ -13,14 +13,18 @@ create function auth.uid() returns uuid language sql stable as
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 
--- Like Supabase: API roles get privileges on every new table by default;
--- migrations must revoke what they do not want exposed.
+-- Run twice: once like older Supabase projects (API roles get privileges
+-- on new tables by default) and once like newer ones (no automatic grants).
+-- The migrations must be correct either way; :default_grants picks the mode.
+\if :default_grants
 grant usage on schema public to anon, authenticated;
 alter default privileges in schema public
   grant select, insert, update, delete on tables to anon, authenticated;
+\endif
 
 \i supabase/migrations/20261203000000_init_hydratrack.sql
 \i supabase/migrations/20261205000000_usage_stats.sql
+\i supabase/migrations/20261206000000_api_grants.sql
 
 insert into auth.users values
   ('11111111-1111-1111-1111-111111111111', 'a@example.com'),

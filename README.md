@@ -144,7 +144,7 @@ Without any configuration the app runs in **local-only mode**: no account screen
    supabase db push
    ```
 
-   Or paste each file in `supabase/migrations/` into **SQL Editor → Run**, in name order: first `20261203000000_init_hydratrack.sql`, then `20261205000000_usage_stats.sql`.
+   Or paste each file in `supabase/migrations/` into **SQL Editor → Run**, in name order: `20261203000000_init_hydratrack.sql`, then `20261205000000_usage_stats.sql`, then `20261206000000_api_grants.sql`.
 
 3. Auth: enable **Email** provider (Authentication → Providers). If you keep "Confirm email" on, users must verify before first sign-in.
 

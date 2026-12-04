@@ -46,6 +46,7 @@ Checked:
 - user B can neither read nor write user A's rows;
 - the anon role is denied;
 - `delete_my_account()` deletes only the caller and cascades all their data.
+- Run twice: once with older-Supabase default table grants and once without (newer projects). The explicit-grants migration was added after a live check on the owner's project found that signed-in users had no table privileges.
 - Usage stats: anon can record a ping; repeated pings update a single install row with one row per day; neither anon nor signed-in users can read the install tables or the `analytics` views; invalid platform values are rejected; `forget_install` removes the record and its day rows.
 
 ### Not yet verified (must be done on real devices before release)
