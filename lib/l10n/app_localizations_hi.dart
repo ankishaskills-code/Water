@@ -410,6 +410,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get testAlarmTitle => 'अलार्म जाँचें';
 
   @override
+  String get alarmSound => 'अलार्म की आवाज़';
+
+  @override
+  String get alarmSoundDefault => 'फ़ोन की डिफ़ॉल्ट अलार्म टोन';
+
+  @override
+  String get alarmSoundChanged =>
+      'अलार्म की आवाज़ सेव हो गई। सुनने के लिए \'अलार्म जाँचें\' दबाएँ।';
+
+  @override
   String get testAlarmBody =>
       '10 सेकंड में असली रिमाइंडर अलार्म बजेगा। टैप करने के बाद फ़ोन लॉक कर दें ताकि लॉक स्क्रीन भी जाँच सकें। कुछ दर्ज नहीं होगा।';
 

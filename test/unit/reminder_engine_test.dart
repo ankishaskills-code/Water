@@ -225,6 +225,32 @@ void main() {
     );
   });
 
+  test('a new alarm tone re-creates every alert with that tone', () async {
+    await engine.sync();
+    final count = gw.scheduled.length;
+    expect(
+      gw.scheduled.values.every((s) => s.content.soundUri == null),
+      isTrue,
+    );
+    final before = gw.scheduleCalls;
+    await profiles.setAlarmSound('content://media/internal/audio/7', 'Bells');
+    await engine.sync();
+    expect(gw.scheduleCalls - before, count, reason: 'all re-created once');
+    expect(
+      gw.scheduled.values.every(
+        (s) => s.content.soundUri == 'content://media/internal/audio/7',
+      ),
+      isTrue,
+    );
+    final again = gw.scheduleCalls;
+    await engine.sync();
+    expect(gw.scheduleCalls, again, reason: 'idempotent');
+    final p = await profiles.preferences();
+    expect(p.alarmSoundName, 'Bells');
+    await profiles.setAlarmSound(null, 'ignored');
+    expect((await profiles.preferences()).alarmSoundName, isNull);
+  });
+
   test(
     'no response: repeats run out and the next slot marks it missed',
     () async {

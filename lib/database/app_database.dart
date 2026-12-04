@@ -50,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -71,6 +71,11 @@ class AppDatabase extends _$AppDatabase {
           userPreferences,
           userPreferences.skippedUpdateVersion,
         );
+      }
+      if (from < 3) {
+        // v3: user-selected alarm tone (device-local).
+        await m.addColumn(userPreferences, userPreferences.alarmSoundUri);
+        await m.addColumn(userPreferences, userPreferences.alarmSoundName);
       }
     },
     beforeOpen: (details) async {

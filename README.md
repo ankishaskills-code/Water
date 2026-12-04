@@ -21,7 +21,7 @@ HydraTrack is an offline-first water tracker for Android and iOS, built with Flu
 | Guest mode | Everything works locally. Signing in later uploads guest data without creating duplicates. |
 | Dashboard | Progress ring, remaining amount, open-reminder card (Done / Snooze), next reminder, quick add (100/150/200/250/300/500/custom), your glasses and bottles, undo last, and today's history (swipe to delete). |
 | Water log | Add, edit and delete entries; past-day entries; notes. Amounts are stored in ml. A double tap within 5 s is caught as a duplicate. |
-| Reminders | Active window, interval, repeat-until-done (repeat interval and max repeats), snooze length, quiet hours, weekend mode (same / custom hours / off), plus history with statuses. |
+| Reminders | Alarm sound (Android: pick any alarm, ringtone or notification tone), active window, interval, repeat-until-done (repeat interval and max repeats), snooze length, quiet hours, weekend mode (same / custom hours / off), plus history with statuses. |
 | Analytics | Daily, weekly, monthly and yearly reports: totals, average, completion rate, best day, goal days, streak. A hydration calendar. All built from your real records only. |
 | Containers | Manage your own glasses, bottles and cups. |
 | Data | CSV export (water logs, daily summaries, reminder history), privacy policy, terms, and account and data deletion. |

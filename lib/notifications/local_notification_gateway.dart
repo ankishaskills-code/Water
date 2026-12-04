@@ -23,6 +23,20 @@ class ReminderActions {
 
   /// Channels used by older versions; deleted on start.
   static const legacyChannelIds = ['hydration_reminders'];
+
+  /// The phone's default alarm tone.
+  static const defaultSound = 'content://settings/system/alarm_alert';
+
+  /// Channel for a tone. Android fixes a channel's sound once it exists, so
+  /// every chosen tone gets its own channel (same id for the same tone).
+  static String channelFor(String? soundUri) {
+    if (soundUri == null || soundUri == defaultSound) return channelId;
+    var h = 0x811c9dc5; // FNV-1a, stable across runs and isolates
+    for (final c in soundUri.codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0xffffffff;
+    }
+    return '${channelId}_${h.toRadixString(16)}';
+  }
 }
 
 /// Permission / capability snapshot for the setup guide.
@@ -194,8 +208,9 @@ class LocalNotificationGateway implements NotificationGateway {
     required String groupKey,
     required List<AndroidNotificationAction> actions,
     Duration? timeoutAfter,
+    String? soundUri,
   }) => AndroidNotificationDetails(
-    ReminderActions.channelId,
+    ReminderActions.channelFor(soundUri),
     channelName,
     channelDescription: channelDescription,
     importance: Importance.max,
@@ -205,8 +220,8 @@ class LocalNotificationGateway implements NotificationGateway {
     // like an alarm clock), repeating until answered, vibration, full screen
     // over the lock screen.
     playSound: true,
-    sound: const UriAndroidNotificationSound(
-      'content://settings/system/alarm_alert',
+    sound: UriAndroidNotificationSound(
+      soundUri ?? ReminderActions.defaultSound,
     ),
     audioAttributesUsage: AudioAttributesUsage.alarm,
     additionalFlags: Int32List.fromList(const [_flagInsistent]),
@@ -240,6 +255,7 @@ class LocalNotificationGateway implements NotificationGateway {
     required String stopLabel,
     required String channelName,
     required String channelDescription,
+    String? soundUri,
     Duration delay = const Duration(seconds: 10),
   }) async {
     await _refreshExact();
@@ -251,6 +267,7 @@ class LocalNotificationGateway implements NotificationGateway {
           channelName: channelName,
           channelDescription: channelDescription,
           groupKey: 'hydratrack.test',
+          soundUri: soundUri,
           actions: [
             AndroidNotificationAction(
               'hydra_test_stop',
@@ -271,6 +288,21 @@ class LocalNotificationGateway implements NotificationGateway {
       body: body,
       payload: testAlarmPayload,
     );
+  }
+
+  /// Deletes alarm channels of tones no longer in use (after the user picks
+  /// another tone and the reminders were re-created on the new channel).
+  Future<void> removeUnusedAlarmChannels(String? soundUri) async {
+    final android = _android;
+    if (android == null) return;
+    final keep = ReminderActions.channelFor(soundUri);
+    try {
+      for (final ch in await android.getNotificationChannels() ?? const []) {
+        if (ch.id.startsWith(ReminderActions.channelId) && ch.id != keep) {
+          await android.deleteNotificationChannel(channelId: ch.id);
+        }
+      }
+    } catch (_) {}
   }
 
   /// How many reminder alarms are currently registered with the OS.
@@ -312,6 +344,7 @@ class LocalNotificationGateway implements NotificationGateway {
       channelDescription: c.channelDescription,
       groupKey: 'hydratrack.reminders.${n.eventKey}',
       timeoutAfter: c.timeoutAfter,
+      soundUri: c.soundUri,
       actions: [
         AndroidNotificationAction(
           ReminderActions.done,

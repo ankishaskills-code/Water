@@ -12,6 +12,7 @@ class NotificationContent {
     required this.channelName,
     required this.channelDescription,
     this.timeoutAfter,
+    this.soundUri,
   });
   final String title;
   final String body;
@@ -24,6 +25,9 @@ class NotificationContent {
   /// OS may auto-remove this one at that time (Android) so the tray never
   /// shows stacked copies of one reminder.
   final Duration? timeoutAfter;
+
+  /// Android: the user's chosen alarm tone; null = phone default.
+  final String? soundUri;
 
   /// Part of every schedule fingerprint; see ReminderEngine.
   static const styleVersion = 'alarm2';

@@ -410,6 +410,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testAlarmTitle => 'Test the alarm';
 
   @override
+  String get alarmSound => 'Alarm sound';
+
+  @override
+  String get alarmSoundDefault => 'Phone\'s default alarm tone';
+
+  @override
+  String get alarmSoundChanged =>
+      'Alarm sound saved. Use \'Test the alarm\' to hear it.';
+
+  @override
   String get testAlarmBody =>
       'Rings a real reminder alarm in 10 seconds. Lock your phone after tapping to check the lock screen too. Nothing is logged.';
 

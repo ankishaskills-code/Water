@@ -6,6 +6,7 @@ import 'package:hydratrack/core/time/clock.dart';
 import 'package:hydratrack/database/app_database.dart';
 import 'package:hydratrack/features/profile/data/profile_repository.dart';
 import 'package:hydratrack/features/water_log/data/water_log_repository.dart';
+import 'package:hydratrack/notifications/local_notification_gateway.dart';
 import 'package:hydratrack/services/update/update_service.dart';
 import 'package:hydratrack/services/usage/usage_stats_service.dart';
 
@@ -138,6 +139,10 @@ void main() {
       final before = await db.select(db.syncQueue).get();
       await svc.maybePing(platform: 'android', appVersion: '1');
       await svc.setEnabled(false);
+      await ProfileRepository(
+        db,
+        clock: clock,
+      ).setAlarmSound('content://x', 'X');
       expect((await db.select(db.syncQueue).get()).length, before.length);
     });
   });
@@ -235,6 +240,8 @@ void main() {
         'last_ping_date',
         'last_update_check_at',
         'skipped_update_version',
+        'alarm_sound_uri',
+        'alarm_sound_name',
       ]) {
         await v1.customStatement('ALTER TABLE user_preferences DROP COLUMN $c');
       }
@@ -245,6 +252,7 @@ void main() {
       final p = await (v2.select(v2.userPreferences)..limit(1)).getSingle();
       expect(p.shareUsageStats, isTrue);
       expect(p.installId, isNull);
+      expect(p.alarmSoundUri, isNull, reason: 'v3 column added');
       expect(
         await WaterLogRepository(v2, clock: clock).totalFor('2026-12-04'),
         300,
@@ -253,4 +261,22 @@ void main() {
       dir.deleteSync(recursive: true);
     },
   );
+
+  test('alarm channel per tone: stable, default keeps the old channel', () {
+    String ch(String? u) => ReminderActions.channelFor(u);
+    expect(ch(null), 'hydration_alarms');
+    expect(ch(ReminderActions.defaultSound), 'hydration_alarms');
+    expect(
+      ch('content://media/internal/audio/7'),
+      ch('content://media/internal/audio/7'),
+    );
+    expect(
+      ch('content://media/internal/audio/7'),
+      isNot(ch('content://media/internal/audio/8')),
+    );
+    expect(
+      ch('content://media/internal/audio/7'),
+      startsWith('hydration_alarms_'),
+    );
+  });
 }

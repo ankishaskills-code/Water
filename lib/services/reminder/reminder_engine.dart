@@ -407,6 +407,7 @@ class ReminderEngine {
         channelName: texts.channelName,
         channelDescription: texts.channelDescription,
         timeoutAfter: nextSame?.fireAt.difference(n.fireAt),
+        soundUri: prefs.alarmSoundUri,
       );
       final fingerprint = [
         // Bump when the notification style changes so alerts scheduled by an
@@ -418,6 +419,8 @@ class ReminderEngine {
         content.body,
         content.actionSnooze,
         content.timeoutAfter?.inMinutes,
+        // A new alarm tone needs the alerts re-created on its channel.
+        content.soundUri,
       ].join('|');
       desired[n.id] = (
         n,

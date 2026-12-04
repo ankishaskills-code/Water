@@ -228,6 +228,12 @@ class UserPreferences extends Table {
   /// Release the user chose to ignore ("Later").
   TextColumn get skippedUpdateVersion => text().nullable()();
 
+  /// Android: alarm tone chosen by the user (content URI) and its display
+  /// name. Null means the phone's default alarm tone. Device-specific, so
+  /// never synced.
+  TextColumn get alarmSoundUri => text().nullable()();
+  TextColumn get alarmSoundName => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 

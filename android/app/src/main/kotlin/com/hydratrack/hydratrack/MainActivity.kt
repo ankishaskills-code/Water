@@ -6,6 +6,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -35,6 +36,7 @@ class MainActivity : FlutterActivity() {
     private var vibrator: Vibrator? = null
     private val handler = Handler(Looper.getMainLooper())
     private val autoStop = Runnable { stopRinging() }
+    private var pendingPick: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,9 +70,10 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "startRinging" -> {
-                        startRinging()
+                        startRinging(call.argument<String>("uri"))
                         result.success(null)
                     }
+                    "pickSound" -> pickSound(call.argument<String>("current"), result)
                     "stopRinging" -> {
                         stopRinging()
                         result.success(null)
@@ -80,29 +83,74 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    // ------------------------------------------------------- tone picker
+
+    /** Opens the system tone picker (it previews tones itself). */
+    private fun pickSound(current: String?, result: MethodChannel.Result) {
+        pendingPick?.success(null)
+        pendingPick = result
+        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            putExtra(
+                RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+            )
+            putExtra(
+                RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                Uri.parse(current ?: DEFAULT_ALARM),
+            )
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, PICK_SOUND)
+        } catch (e: Exception) {
+            pendingPick = null
+            result.error("no_picker", e.message, null)
+        }
+    }
+
+    @Deprecated("Activity result API is not available on FlutterActivity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_SOUND) return
+        val result = pendingPick ?: return
+        pendingPick = null
+        if (resultCode != RESULT_OK) {
+            result.success(null) // cancelled: keep the current tone
+            return
+        }
+        @Suppress("DEPRECATION")
+        val uri: Uri? = data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        if (uri == null || RingtoneManager.isDefault(uri)) {
+            result.success(mapOf("uri" to null, "name" to null))
+            return
+        }
+        val name = try {
+            RingtoneManager.getRingtone(this, uri)?.getTitle(this)
+        } catch (_: Exception) {
+            null
+        }
+        result.success(mapOf("uri" to uri.toString(), "name" to name))
+    }
+
     // ------------------------------------------------------------ ringing
 
-    private fun startRinging() {
-        stopRinging()
-        val uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
+    private fun defaultAlarmUri(): Uri? =
+        RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        try {
-            player = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                setDataSource(this@MainActivity, uri)
-                isLooping = true
-                prepare()
-                start()
-            }
-        } catch (e: Exception) {
-            player?.release()
-            player = null
+
+    private fun startRinging(chosen: String?) {
+        stopRinging()
+        // The chosen tone first; if it cannot be played (deleted, no access),
+        // the phone's alarm tone, so the alarm is never silent.
+        val candidates = listOfNotNull(chosen?.let { Uri.parse(it) }, defaultAlarmUri())
+        for (uri in candidates) {
+            player = tryPlay(uri)
+            if (player != null) break
         }
         vibrator = vibratorService()?.also { v ->
             val pattern = longArrayOf(0, 800, 600)
@@ -117,6 +165,26 @@ class MainActivity : FlutterActivity() {
         // screen timeout; never ring for more than the safety limit.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         handler.postDelayed(autoStop, MAX_RING_MS)
+    }
+
+    private fun tryPlay(uri: Uri): MediaPlayer? {
+        val p = MediaPlayer()
+        return try {
+            p.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            p.setDataSource(this, uri)
+            p.isLooping = true
+            p.prepare()
+            p.start()
+            p
+        } catch (e: Exception) {
+            p.release()
+            null
+        }
     }
 
     private fun stopRinging() {
@@ -169,6 +237,8 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val CHANNEL = "hydratrack/alarm_window"
+        const val PICK_SOUND = 4101
+        const val DEFAULT_ALARM = "content://settings/system/alarm_alert"
 
         /** Like alarm clocks: stop by itself after 10 minutes. */
         const val MAX_RING_MS = 10L * 60 * 1000

@@ -17,12 +17,21 @@ final _capsProvider =
     ) async {
       final gw = ref.watch(notificationGatewayProvider);
       if (gw is! LocalNotificationGateway) return (null, null, null);
-      final caps = await gw.capabilities();
-      bool? batteryOk;
-      if (Platform.isAndroid) {
-        batteryOk = await Permission.ignoreBatteryOptimizations.isGranted;
+      // Each check is independent: one failing or hanging on a particular
+      // phone must not hide the rest of the guide (or the test alarm).
+      Future<T?> safe<T>(Future<T> Function() f) async {
+        try {
+          return await f().timeout(const Duration(seconds: 4));
+        } catch (_) {
+          return null;
+        }
       }
-      return (caps, batteryOk, await gw.scheduledReminderCount());
+
+      final caps = await safe(gw.capabilities);
+      final batteryOk = Platform.isAndroid
+          ? await safe(() => Permission.ignoreBatteryOptimizations.isGranted)
+          : null;
+      return (caps, batteryOk, await safe(gw.scheduledReminderCount));
     });
 
 /// Step-by-step guide that checks the real permission state and links to the
@@ -43,16 +52,47 @@ class PermissionGuideScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l.permissionGuideTitle)),
-      body: caps.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
-        data: (data) {
-          final (c, battery, alarms) = data;
+      body: Builder(
+        builder: (context) {
+          final (c, battery, alarms) = caps.value ?? (null, null, null);
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
               Text(l.permissionGuideIntro),
               const SizedBox(height: 16),
+              if (gw is LocalNotificationGateway) ...[
+                _Step(
+                  ok: alarms == null ? null : alarms > 0,
+                  title: l.testAlarmTitle,
+                  body: [
+                    l.testAlarmBody,
+                    if (alarms != null)
+                      alarms > 0
+                          ? l.alarmsScheduled(alarms)
+                          : l.noAlarmsScheduled,
+                  ].join('\n\n'),
+                  action: l.testAlarmButton,
+                  alwaysShowAction: true,
+                  onTap: () async {
+                    final texts = NotificationTexts.of(
+                      ref.read(preferencesProvider).value?.localeCode ??
+                          'system',
+                    );
+                    await gw.scheduleTestAlarm(
+                      title: l.testAlarmNotifTitle,
+                      body: l.testAlarmNotifBody,
+                      stopLabel: l.stop,
+                      channelName: texts.channelName,
+                      channelDescription: texts.channelDescription,
+                      soundUri: ref
+                          .read(preferencesProvider)
+                          .value
+                          ?.alarmSoundUri,
+                    );
+                    if (context.mounted) context.toast(l.testAlarmScheduled);
+                  },
+                ),
+              ],
               _Step(
                 ok: c?.notificationsEnabled,
                 title: l.stepNotificationsTitle,
@@ -113,35 +153,6 @@ class PermissionGuideScreen extends ConsumerWidget {
                   action: l.openSettings,
                   onTap: openAppSettings,
                 ),
-              if (gw is LocalNotificationGateway) ...[
-                _Step(
-                  ok: alarms == null ? null : alarms > 0,
-                  title: l.testAlarmTitle,
-                  body: [
-                    l.testAlarmBody,
-                    if (alarms != null)
-                      alarms > 0
-                          ? l.alarmsScheduled(alarms)
-                          : l.noAlarmsScheduled,
-                  ].join('\n\n'),
-                  action: l.testAlarmButton,
-                  alwaysShowAction: true,
-                  onTap: () async {
-                    final texts = NotificationTexts.of(
-                      ref.read(preferencesProvider).value?.localeCode ??
-                          'system',
-                    );
-                    await gw.scheduleTestAlarm(
-                      title: l.testAlarmNotifTitle,
-                      body: l.testAlarmNotifBody,
-                      stopLabel: l.stop,
-                      channelName: texts.channelName,
-                      channelDescription: texts.channelDescription,
-                    );
-                    if (context.mounted) context.toast(l.testAlarmScheduled);
-                  },
-                ),
-              ],
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: refresh,

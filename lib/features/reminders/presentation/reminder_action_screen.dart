@@ -58,7 +58,10 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
     // This screen takes over: one continuous alarm tone instead of the
     // notification's (which some phones cut short).
     await engine.silenceAlerts(widget.day, widget.slot);
-    await AlarmWindow.startRinging();
+    await AlarmWindow.startRinging(
+      soundUri: (await ref.read(profileRepositoryProvider).preferences())
+          .alarmSoundUri,
+    );
     if (mounted) setState(() => _ringing = true);
   }
 

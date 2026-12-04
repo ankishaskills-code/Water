@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../notifications/alarm_window.dart';
+import '../../../notifications/local_notification_gateway.dart';
 import '../../../routing/app_router.dart';
 import '../../../services/app_coordinator.dart';
 import '../../../services/reminder/reminder_engine.dart';
@@ -43,6 +47,23 @@ class _ReminderSettingsScreenState
       _dirty = false;
     });
     context.toast(context.l10n.saved);
+  }
+
+  Future<void> _pickSound() async {
+    final repo = ref.read(profileRepositoryProvider);
+    final current = (await repo.preferences()).alarmSoundUri;
+    final picked = await AlarmWindow.pickSound(current);
+    if (picked == null || !mounted) return; // cancelled
+    if (picked.uri != current) {
+      await repo.setAlarmSound(picked.uri, picked.name);
+      // Re-creates the scheduled alarms with the new tone.
+      await ref.read(appCoordinatorProvider).afterLocalChange();
+      final gw = ref.read(notificationGatewayProvider);
+      if (gw is LocalNotificationGateway) {
+        await gw.removeUnusedAlarmChannels(picked.uri);
+      }
+    }
+    if (mounted) context.toast(context.l10n.alarmSoundChanged);
   }
 
   @override
@@ -137,12 +158,36 @@ class _ReminderSettingsScreenState
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Card(
-              child: ListTile(
-                leading: const Icon(Icons.verified_user_outlined),
-                title: Text(l.permissionGuideTitle),
-                subtitle: Text(l.permissionGuideTeaser),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(Routes.permissionGuide),
+              child: Column(
+                children: [
+                  if (Platform.isAndroid) ...[
+                    ListTile(
+                      leading: const Icon(Icons.music_note_outlined),
+                      title: Text(l.alarmSound),
+                      subtitle: Text(
+                        ref.watch(preferencesProvider).value?.alarmSoundName ??
+                            l.alarmSoundDefault,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _pickSound,
+                    ),
+                    const Divider(height: 1),
+                  ],
+                  ListTile(
+                    leading: const Icon(Icons.alarm),
+                    title: Text(l.testAlarmTitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(Routes.permissionGuide),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.verified_user_outlined),
+                    title: Text(l.permissionGuideTitle),
+                    subtitle: Text(l.permissionGuideTeaser),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(Routes.permissionGuide),
+                  ),
+                ],
               ),
             ),
           ),

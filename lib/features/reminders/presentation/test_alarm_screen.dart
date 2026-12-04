@@ -24,7 +24,10 @@ class _TestAlarmScreenState extends ConsumerState<TestAlarmScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final gw = ref.read(notificationGatewayProvider);
       await gw.cancel(LocalNotificationGateway.testAlarmId);
-      await AlarmWindow.startRinging();
+      await AlarmWindow.startRinging(
+        soundUri: (await ref.read(profileRepositoryProvider).preferences())
+            .alarmSoundUri,
+      );
     });
   }
 

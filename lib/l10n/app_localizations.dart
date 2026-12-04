@@ -812,6 +812,24 @@ abstract class AppLocalizations {
   /// **'Test the alarm'**
   String get testAlarmTitle;
 
+  /// No description provided for @alarmSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get alarmSound;
+
+  /// No description provided for @alarmSoundDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s default alarm tone'**
+  String get alarmSoundDefault;
+
+  /// No description provided for @alarmSoundChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound saved. Use \'Test the alarm\' to hear it.'**
+  String get alarmSoundChanged;
+
   /// No description provided for @testAlarmBody.
   ///
   /// In en, this message translates to:

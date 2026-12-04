@@ -249,6 +249,20 @@ class ProfileRepository {
     if (sync) await _outbox.enqueue(SyncTables.userPreferences, p.id);
   }
 
+  /// Device-local alarm tone (null = phone default). Not synced: a sound
+  /// URI only means something on this phone.
+  Future<void> setAlarmSound(String? uri, String? name) async {
+    final p = await preferences();
+    await (db.update(
+      db.userPreferences,
+    )..where((t) => t.id.equals(p.id))).write(
+      UserPreferencesCompanion(
+        alarmSoundUri: Value(uri),
+        alarmSoundName: Value(uri == null ? null : name),
+      ),
+    );
+  }
+
   static String? _blankToNull(String? s) =>
       (s == null || s.trim().isEmpty) ? null : s.trim();
 }

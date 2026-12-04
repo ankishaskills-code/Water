@@ -5271,6 +5271,28 @@ class $UserPreferencesTable extends UserPreferences
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _alarmSoundUriMeta = const VerificationMeta(
+    'alarmSoundUri',
+  );
+  @override
+  late final GeneratedColumn<String> alarmSoundUri = GeneratedColumn<String>(
+    'alarm_sound_uri',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alarmSoundNameMeta = const VerificationMeta(
+    'alarmSoundName',
+  );
+  @override
+  late final GeneratedColumn<String> alarmSoundName = GeneratedColumn<String>(
+    'alarm_sound_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5308,6 +5330,8 @@ class $UserPreferencesTable extends UserPreferences
     lastPingDate,
     lastUpdateCheckAt,
     skippedUpdateVersion,
+    alarmSoundUri,
+    alarmSoundName,
     createdAt,
     updatedAt,
   ];
@@ -5423,6 +5447,24 @@ class $UserPreferencesTable extends UserPreferences
         ),
       );
     }
+    if (data.containsKey('alarm_sound_uri')) {
+      context.handle(
+        _alarmSoundUriMeta,
+        alarmSoundUri.isAcceptableOrUnknown(
+          data['alarm_sound_uri']!,
+          _alarmSoundUriMeta,
+        ),
+      );
+    }
+    if (data.containsKey('alarm_sound_name')) {
+      context.handle(
+        _alarmSoundNameMeta,
+        alarmSoundName.isAcceptableOrUnknown(
+          data['alarm_sound_name']!,
+          _alarmSoundNameMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -5504,6 +5546,14 @@ class $UserPreferencesTable extends UserPreferences
         DriftSqlType.string,
         data['${effectivePrefix}skipped_update_version'],
       ),
+      alarmSoundUri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alarm_sound_uri'],
+      ),
+      alarmSoundName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alarm_sound_name'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -5549,6 +5599,12 @@ class UserPreferencesRow extends DataClass
 
   /// Release the user chose to ignore ("Later").
   final String? skippedUpdateVersion;
+
+  /// Android: alarm tone chosen by the user (content URI) and its display
+  /// name. Null means the phone's default alarm tone. Device-specific, so
+  /// never synced.
+  final String? alarmSoundUri;
+  final String? alarmSoundName;
   final DateTime createdAt;
   final DateTime updatedAt;
   const UserPreferencesRow({
@@ -5565,6 +5621,8 @@ class UserPreferencesRow extends DataClass
     this.lastPingDate,
     this.lastUpdateCheckAt,
     this.skippedUpdateVersion,
+    this.alarmSoundUri,
+    this.alarmSoundName,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -5595,6 +5653,12 @@ class UserPreferencesRow extends DataClass
     }
     if (!nullToAbsent || skippedUpdateVersion != null) {
       map['skipped_update_version'] = Variable<String>(skippedUpdateVersion);
+    }
+    if (!nullToAbsent || alarmSoundUri != null) {
+      map['alarm_sound_uri'] = Variable<String>(alarmSoundUri);
+    }
+    if (!nullToAbsent || alarmSoundName != null) {
+      map['alarm_sound_name'] = Variable<String>(alarmSoundName);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -5628,6 +5692,12 @@ class UserPreferencesRow extends DataClass
       skippedUpdateVersion: skippedUpdateVersion == null && nullToAbsent
           ? const Value.absent()
           : Value(skippedUpdateVersion),
+      alarmSoundUri: alarmSoundUri == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alarmSoundUri),
+      alarmSoundName: alarmSoundName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alarmSoundName),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -5660,6 +5730,8 @@ class UserPreferencesRow extends DataClass
       skippedUpdateVersion: serializer.fromJson<String?>(
         json['skippedUpdateVersion'],
       ),
+      alarmSoundUri: serializer.fromJson<String?>(json['alarmSoundUri']),
+      alarmSoundName: serializer.fromJson<String?>(json['alarmSoundName']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -5681,6 +5753,8 @@ class UserPreferencesRow extends DataClass
       'lastPingDate': serializer.toJson<String?>(lastPingDate),
       'lastUpdateCheckAt': serializer.toJson<DateTime?>(lastUpdateCheckAt),
       'skippedUpdateVersion': serializer.toJson<String?>(skippedUpdateVersion),
+      'alarmSoundUri': serializer.toJson<String?>(alarmSoundUri),
+      'alarmSoundName': serializer.toJson<String?>(alarmSoundName),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -5700,6 +5774,8 @@ class UserPreferencesRow extends DataClass
     Value<String?> lastPingDate = const Value.absent(),
     Value<DateTime?> lastUpdateCheckAt = const Value.absent(),
     Value<String?> skippedUpdateVersion = const Value.absent(),
+    Value<String?> alarmSoundUri = const Value.absent(),
+    Value<String?> alarmSoundName = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => UserPreferencesRow(
@@ -5722,6 +5798,12 @@ class UserPreferencesRow extends DataClass
     skippedUpdateVersion: skippedUpdateVersion.present
         ? skippedUpdateVersion.value
         : this.skippedUpdateVersion,
+    alarmSoundUri: alarmSoundUri.present
+        ? alarmSoundUri.value
+        : this.alarmSoundUri,
+    alarmSoundName: alarmSoundName.present
+        ? alarmSoundName.value
+        : this.alarmSoundName,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -5756,6 +5838,12 @@ class UserPreferencesRow extends DataClass
       skippedUpdateVersion: data.skippedUpdateVersion.present
           ? data.skippedUpdateVersion.value
           : this.skippedUpdateVersion,
+      alarmSoundUri: data.alarmSoundUri.present
+          ? data.alarmSoundUri.value
+          : this.alarmSoundUri,
+      alarmSoundName: data.alarmSoundName.present
+          ? data.alarmSoundName.value
+          : this.alarmSoundName,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -5777,6 +5865,8 @@ class UserPreferencesRow extends DataClass
           ..write('lastPingDate: $lastPingDate, ')
           ..write('lastUpdateCheckAt: $lastUpdateCheckAt, ')
           ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
+          ..write('alarmSoundUri: $alarmSoundUri, ')
+          ..write('alarmSoundName: $alarmSoundName, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -5798,6 +5888,8 @@ class UserPreferencesRow extends DataClass
     lastPingDate,
     lastUpdateCheckAt,
     skippedUpdateVersion,
+    alarmSoundUri,
+    alarmSoundName,
     createdAt,
     updatedAt,
   );
@@ -5818,6 +5910,8 @@ class UserPreferencesRow extends DataClass
           other.lastPingDate == this.lastPingDate &&
           other.lastUpdateCheckAt == this.lastUpdateCheckAt &&
           other.skippedUpdateVersion == this.skippedUpdateVersion &&
+          other.alarmSoundUri == this.alarmSoundUri &&
+          other.alarmSoundName == this.alarmSoundName &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -5836,6 +5930,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
   final Value<String?> lastPingDate;
   final Value<DateTime?> lastUpdateCheckAt;
   final Value<String?> skippedUpdateVersion;
+  final Value<String?> alarmSoundUri;
+  final Value<String?> alarmSoundName;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -5853,6 +5949,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     this.lastPingDate = const Value.absent(),
     this.lastUpdateCheckAt = const Value.absent(),
     this.skippedUpdateVersion = const Value.absent(),
+    this.alarmSoundUri = const Value.absent(),
+    this.alarmSoundName = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -5871,6 +5969,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     this.lastPingDate = const Value.absent(),
     this.lastUpdateCheckAt = const Value.absent(),
     this.skippedUpdateVersion = const Value.absent(),
+    this.alarmSoundUri = const Value.absent(),
+    this.alarmSoundName = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -5892,6 +5992,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     Expression<String>? lastPingDate,
     Expression<DateTime>? lastUpdateCheckAt,
     Expression<String>? skippedUpdateVersion,
+    Expression<String>? alarmSoundUri,
+    Expression<String>? alarmSoundName,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -5913,6 +6015,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
       if (lastUpdateCheckAt != null) 'last_update_check_at': lastUpdateCheckAt,
       if (skippedUpdateVersion != null)
         'skipped_update_version': skippedUpdateVersion,
+      if (alarmSoundUri != null) 'alarm_sound_uri': alarmSoundUri,
+      if (alarmSoundName != null) 'alarm_sound_name': alarmSoundName,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -5933,6 +6037,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     Value<String?>? lastPingDate,
     Value<DateTime?>? lastUpdateCheckAt,
     Value<String?>? skippedUpdateVersion,
+    Value<String?>? alarmSoundUri,
+    Value<String?>? alarmSoundName,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -5951,6 +6057,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
       lastPingDate: lastPingDate ?? this.lastPingDate,
       lastUpdateCheckAt: lastUpdateCheckAt ?? this.lastUpdateCheckAt,
       skippedUpdateVersion: skippedUpdateVersion ?? this.skippedUpdateVersion,
+      alarmSoundUri: alarmSoundUri ?? this.alarmSoundUri,
+      alarmSoundName: alarmSoundName ?? this.alarmSoundName,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -6001,6 +6109,12 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
         skippedUpdateVersion.value,
       );
     }
+    if (alarmSoundUri.present) {
+      map['alarm_sound_uri'] = Variable<String>(alarmSoundUri.value);
+    }
+    if (alarmSoundName.present) {
+      map['alarm_sound_name'] = Variable<String>(alarmSoundName.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -6029,6 +6143,8 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
           ..write('lastPingDate: $lastPingDate, ')
           ..write('lastUpdateCheckAt: $lastUpdateCheckAt, ')
           ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
+          ..write('alarmSoundUri: $alarmSoundUri, ')
+          ..write('alarmSoundName: $alarmSoundName, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -10290,6 +10406,8 @@ typedef $$UserPreferencesTableCreateCompanionBuilder =
       Value<String?> lastPingDate,
       Value<DateTime?> lastUpdateCheckAt,
       Value<String?> skippedUpdateVersion,
+      Value<String?> alarmSoundUri,
+      Value<String?> alarmSoundName,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -10309,6 +10427,8 @@ typedef $$UserPreferencesTableUpdateCompanionBuilder =
       Value<String?> lastPingDate,
       Value<DateTime?> lastUpdateCheckAt,
       Value<String?> skippedUpdateVersion,
+      Value<String?> alarmSoundUri,
+      Value<String?> alarmSoundName,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -10411,6 +10531,16 @@ class $$UserPreferencesTableFilterComposer
 
   ColumnFilters<String> get skippedUpdateVersion => $composableBuilder(
     column: $table.skippedUpdateVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alarmSoundUri => $composableBuilder(
+    column: $table.alarmSoundUri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alarmSoundName => $composableBuilder(
+    column: $table.alarmSoundName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10517,6 +10647,16 @@ class $$UserPreferencesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get alarmSoundUri => $composableBuilder(
+    column: $table.alarmSoundUri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alarmSoundName => $composableBuilder(
+    column: $table.alarmSoundName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -10612,6 +10752,16 @@ class $$UserPreferencesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get alarmSoundUri => $composableBuilder(
+    column: $table.alarmSoundUri,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get alarmSoundName => $composableBuilder(
+    column: $table.alarmSoundName,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -10685,6 +10835,8 @@ class $$UserPreferencesTableTableManager
                 Value<String?> lastPingDate = const Value.absent(),
                 Value<DateTime?> lastUpdateCheckAt = const Value.absent(),
                 Value<String?> skippedUpdateVersion = const Value.absent(),
+                Value<String?> alarmSoundUri = const Value.absent(),
+                Value<String?> alarmSoundName = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10702,6 +10854,8 @@ class $$UserPreferencesTableTableManager
                 lastPingDate: lastPingDate,
                 lastUpdateCheckAt: lastUpdateCheckAt,
                 skippedUpdateVersion: skippedUpdateVersion,
+                alarmSoundUri: alarmSoundUri,
+                alarmSoundName: alarmSoundName,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -10721,6 +10875,8 @@ class $$UserPreferencesTableTableManager
                 Value<String?> lastPingDate = const Value.absent(),
                 Value<DateTime?> lastUpdateCheckAt = const Value.absent(),
                 Value<String?> skippedUpdateVersion = const Value.absent(),
+                Value<String?> alarmSoundUri = const Value.absent(),
+                Value<String?> alarmSoundName = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -10738,6 +10894,8 @@ class $$UserPreferencesTableTableManager
                 lastPingDate: lastPingDate,
                 lastUpdateCheckAt: lastUpdateCheckAt,
                 skippedUpdateVersion: skippedUpdateVersion,
+                alarmSoundUri: alarmSoundUri,
+                alarmSoundName: alarmSoundName,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
