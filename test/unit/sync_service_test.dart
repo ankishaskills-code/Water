@@ -18,8 +18,11 @@ class FakeRemote implements RemoteStore {
   int upserts = 0;
 
   @override
-  Future<void> upsert(String table, List<Map<String, dynamic>> rows,
-      {required String onConflict}) async {
+  Future<void> upsert(
+    String table,
+    List<Map<String, dynamic>> rows, {
+    required String onConflict,
+  }) async {
     if (offline) throw Exception('SocketException: offline');
     final keys = onConflict.split(',');
     final t = tables.putIfAbsent(table, () => []);
@@ -30,7 +33,8 @@ class FakeRemote implements RemoteStore {
       final i = t.indexWhere((r) => keys.every((k) => r[k] == row[k]));
       final stamped = {
         ...row,
-        'updated_at': row['updated_at'] ?? DateTime.now().toUtc().toIso8601String(),
+        'updated_at':
+            row['updated_at'] ?? DateTime.now().toUtc().toIso8601String(),
       };
       if (i < 0) {
         t.add(stamped);
@@ -45,15 +49,20 @@ class FakeRemote implements RemoteStore {
 
   @override
   Future<List<Map<String, dynamic>>> changedSince(
-      String table, String userId, DateTime? since) async {
+    String table,
+    String userId,
+    DateTime? since,
+  ) async {
     if (offline) throw Exception('SocketException: offline');
     if (userId != currentUser) return const []; // RLS
     final owner = table == 'profiles' ? 'id' : 'user_id';
     return (tables[table] ?? const [])
         .where((r) => r[owner] == userId)
-        .where((r) =>
-            since == null ||
-            DateTime.parse(r['updated_at'] as String).isAfter(since))
+        .where(
+          (r) =>
+              since == null ||
+              DateTime.parse(r['updated_at'] as String).isAfter(since),
+        )
         .map((r) => Map<String, dynamic>.from(r))
         .toList();
   }
@@ -68,9 +77,7 @@ class FakeRemote implements RemoteStore {
 }
 
 class Device {
-  Device(this.remote, this.clock)
-      : db = memoryDb(),
-        gw = FakeGateway();
+  Device(this.remote, this.clock) : db = memoryDb(), gw = FakeGateway();
   final FakeRemote remote;
   final FixedClock clock;
   final AppDatabase db;
@@ -99,25 +106,27 @@ void main() {
     clock = FixedClock(DateTime(2026, 12, 3, 9));
   });
 
-  test('guest data is uploaded after sign-in; re-sync creates no duplicates',
-      () async {
-    final a = Device(remote, clock);
-    await a.profiles.ensureProfile();
-    await a.logs.add(amountMl: 250); // logged as a guest, offline
-    await a.signIn('user-1');
-    final r = await a.sync.syncNow();
-    expect(r.failed, 0);
-    expect(remote.tables['water_logs']!.length, 1);
-    expect(remote.tables['profiles']!.single['id'], 'user-1');
-    expect(await a.db.select(a.db.syncQueue).get(), isEmpty);
+  test(
+    'guest data is uploaded after sign-in; re-sync creates no duplicates',
+    () async {
+      final a = Device(remote, clock);
+      await a.profiles.ensureProfile();
+      await a.logs.add(amountMl: 250); // logged as a guest, offline
+      await a.signIn('user-1');
+      final r = await a.sync.syncNow();
+      expect(r.failed, 0);
+      expect(remote.tables['water_logs']!.length, 1);
+      expect(remote.tables['profiles']!.single['id'], 'user-1');
+      expect(await a.db.select(a.db.syncQueue).get(), isEmpty);
 
-    await a.sync.enqueueEverything();
-    await a.sync.syncNow();
-    expect(remote.tables['water_logs']!.length, 1);
-    expect(remote.tables['daily_summaries']!.length, 1);
-    expect(remote.tables['hydration_settings']!.length, 1);
-    await a.db.close();
-  });
+      await a.sync.enqueueEverything();
+      await a.sync.syncNow();
+      expect(remote.tables['water_logs']!.length, 1);
+      expect(remote.tables['daily_summaries']!.length, 1);
+      expect(remote.tables['hydration_settings']!.length, 1);
+      await a.db.close();
+    },
+  );
 
   test('offline: changes stay queued and upload when back online', () async {
     final a = Device(remote, clock);
@@ -215,10 +224,11 @@ void main() {
 
     // And user-2 cannot write rows owned by user-1.
     expect(
-        () => remote.upsert('water_logs', [
-              {'id': 'x', 'user_id': 'user-1', 'amount_ml': 1}
-            ], onConflict: 'id'),
-        throwsException);
+      () => remote.upsert('water_logs', [
+        {'id': 'x', 'user_id': 'user-1', 'amount_ml': 1},
+      ], onConflict: 'id'),
+      throwsException,
+    );
     await a.db.close();
     await c.db.close();
   });

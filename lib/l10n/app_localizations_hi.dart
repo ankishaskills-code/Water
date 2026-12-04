@@ -889,6 +889,59 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह ऐप 13 वर्ष से कम उम्र के बच्चों के लिए नहीं है; खाता किसी वयस्क द्वारा बनाया जाना चाहिए।';
 
   @override
+  String get usageStatsTitle => 'गुमनाम उपयोग आँकड़े साझा करें';
+
+  @override
+  String get usageStatsBody =>
+      'दिन में एक बार: एक रैंडम ID, ऐप वर्ज़न, भाषा और देश। आपका नाम, ईमेल या पानी का डेटा कभी नहीं। इससे हमें पता चलता है कि कितने लोग ऐप इस्तेमाल करते हैं।';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'अपडेट उपलब्ध: v$version';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'HydraTrack का नया वर्ज़न तैयार है। डाउनलोड करके इंस्टॉल करें — आपका डेटा फ़ोन पर ही रहेगा।';
+
+  @override
+  String get download => 'डाउनलोड करें';
+
+  @override
+  String get later => 'बाद में';
+
+  @override
+  String get checkForUpdates => 'अपडेट जाँचें';
+
+  @override
+  String get upToDate => 'आपके पास नवीनतम वर्ज़न है।';
+
+  @override
+  String get updateCheckFailed => 'अपडेट नहीं जाँच सके। इंटरनेट कनेक्शन देखें।';
+
+  @override
+  String appVersion(String version) {
+    return 'वर्ज़न $version';
+  }
+
+  @override
+  String get couldNotOpenLink => 'लिंक नहीं खुल सका।';
+
+  @override
+  String get ppStatsTitle => 'गुमनाम उपयोग आँकड़े';
+
+  @override
+  String get ppStatsBody =>
+      'चालू होने पर (सेटिंग्स → निजता और डेटा), ऐप दिन में एक बार एक रैंडम इंस्टॉल ID भेजता है जो आपसे या आपके खाते से जुड़ी नहीं है, साथ में ऐप वर्ज़न, प्लेटफ़ॉर्म, भाषा और फ़ोन सेटिंग्स का देश। इसका उपयोग केवल यह गिनने के लिए होता है कि कितने लोग ऐप इस्तेमाल करते हैं। बंद करने पर यह रिकॉर्ड हटा दिया जाता है।';
+
+  @override
+  String get ppUpdatesTitle => 'अपडेट जाँच';
+
+  @override
+  String get ppUpdatesBody =>
+      'Android पर ऐप दिन में लगभग दो बार GitHub (github.com) पर नया वर्ज़न जाँचता है। कोई व्यक्तिगत डेटा नहीं भेजा जाता; GitHub को एक सामान्य वेब अनुरोध दिखता है।';
+
+  @override
   String get tcUseTitle => 'HydraTrack का उपयोग';
 
   @override

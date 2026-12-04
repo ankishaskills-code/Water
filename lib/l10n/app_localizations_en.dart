@@ -889,6 +889,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app is not directed at children under 13 and accounts should be created by an adult.';
 
   @override
+  String get usageStatsTitle => 'Share anonymous usage stats';
+
+  @override
+  String get usageStatsBody =>
+      'Once a day: a random ID, app version, language and country. Never your name, email or water data. Helps us know how many people use the app.';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Update available: v$version';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'A new version of HydraTrack is ready. Download and install it — your data stays on your phone.';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get checkForUpdates => 'Check for updates';
+
+  @override
+  String get upToDate => 'You have the latest version.';
+
+  @override
+  String get updateCheckFailed =>
+      'Couldn\'t check for updates. Check your internet connection.';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get couldNotOpenLink => 'Couldn\'t open the link.';
+
+  @override
+  String get ppStatsTitle => 'Anonymous usage statistics';
+
+  @override
+  String get ppStatsBody =>
+      'If enabled (Settings → Privacy & data), once a day the app sends a random install ID that is not linked to you or your account, plus the app version, platform, language and country from your phone settings. It is used only to count how many people use the app. Turning it off deletes this record.';
+
+  @override
+  String get ppUpdatesTitle => 'Update checks';
+
+  @override
+  String get ppUpdatesBody =>
+      'On Android the app checks GitHub (github.com) for a newer version about twice a day. No personal data is sent; GitHub sees a normal web request.';
+
+  @override
   String get tcUseTitle => 'Using HydraTrack';
 
   @override

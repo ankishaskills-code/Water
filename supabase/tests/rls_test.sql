@@ -13,11 +13,14 @@ create function auth.uid() returns uuid language sql stable as
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 
-\i supabase/migrations/20261203000000_init_hydratrack.sql
-
--- Supabase grants table privileges to these roles by default.
+-- Like Supabase: API roles get privileges on every new table by default;
+-- migrations must revoke what they do not want exposed.
 grant usage on schema public to anon, authenticated;
-grant select, insert, update, delete on all tables in schema public to authenticated;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to anon, authenticated;
+
+\i supabase/migrations/20261203000000_init_hydratrack.sql
+\i supabase/migrations/20261205000000_usage_stats.sql
 
 insert into auth.users values
   ('11111111-1111-1111-1111-111111111111', 'a@example.com'),
@@ -104,6 +107,56 @@ do $$ begin
   assert (select count(*) from public.water_logs) = 0, 'cascade failed (logs)';
   assert (select count(*) from public.reminder_events) = 0, 'cascade failed (events)';
   assert (select count(*) from public.profiles) = 0, 'cascade failed (profile)';
+end $$;
+
+-- ---- anonymous usage stats ----
+reset role;
+set role anon;
+select public.record_install_ping('33333333-3333-3333-3333-333333333333', 'android', '1.0.0', 'hi', 'in');
+select public.record_install_ping('33333333-3333-3333-3333-333333333333', 'android', '1.0.1', 'hi', 'IN');
+select public.record_install_ping('44444444-4444-4444-4444-444444444444', 'ios', '1.0.1', 'en', null);
+do $$ begin
+  begin
+    perform count(*) from public.app_installs;
+    raise exception 'anon can read installs';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from analytics.overview;
+    raise exception 'anon can read analytics';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.record_install_ping(gen_random_uuid(), 'windows', '1', null, null);
+    raise exception 'bad platform accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+reset role;
+set role authenticated;
+do $$ begin
+  begin
+    perform count(*) from public.app_installs;
+    raise exception 'authenticated can read installs';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+do $$ begin
+  assert (select total_installs from analytics.overview) = 2, 'install count';
+  assert (select active_today from analytics.overview) = 2, 'active today';
+  assert (select app_version from public.app_installs
+          where install_id = '33333333-3333-3333-3333-333333333333') = '1.0.1', 'version update';
+  assert (select country from public.app_installs
+          where install_id = '33333333-3333-3333-3333-333333333333') = 'IN', 'country';
+  assert (select count(*) from public.app_install_days) = 2, 'one day row per install';
+end $$;
+set role anon;
+select public.forget_install('33333333-3333-3333-3333-333333333333');
+reset role;
+do $$ begin
+  assert (select count(*) from public.app_installs) = 1, 'forget failed';
+  assert (select count(*) from public.app_install_days) = 1, 'forget cascade failed';
 end $$;
 
 \echo 'ALL RLS / SCHEMA CHECKS PASSED'

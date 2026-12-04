@@ -18,12 +18,13 @@ Legend: ✅ implemented and verified by automated tests · 🟡 implemented, nee
 | 8 | Settings, profile, containers, CSV export, privacy/terms, English + Hindi | ✅ |
 | 9 | Branding (icon, adaptive icon, splash, notification icon), native Android/iOS configuration | ✅ Android compiled · 🟡 iOS not compiled |
 | 10 | Android release build | ✅ `app-release.apk` built (debug-signed, see below) |
+| 11 | Anonymous usage stats (opt-out, forget on opt-out), owner analytics views, Android update notice from GitHub Releases, local DB schema v2 migration | ✅ logic, UI and SQL · 🟡 needs the owner's Supabase project and a first GitHub Release |
 
 ## Test report
 
 ### Automated (run: `flutter test`)
 
-50 tests, **all passing**. `flutter analyze`: **no issues**.
+63 tests, **all passing**. `flutter analyze`: **no issues**.
 
 | Suite | Tests | Covers |
 |---|---|---|
@@ -31,7 +32,8 @@ Legend: ✅ implemented and verified by automated tests · 🟡 implemented, nee
 | `test/unit/reminder_engine_test.dart` | 13 | idempotent sync (no duplicates); **dismissal ≠ done** (repeats continue); DONE logs once; default amount; **concurrent DONE from two isolates logs once**; SNOOZE; SKIP; unanswered → missed; goal reached stops reminders; midnight rollover; back-fill after app was closed; time-zone change; disable cancels all |
 | `test/unit/water_log_and_analytics_test.dart` | 12 | add/total; double-tap duplicate guard; validation; historical entries; edit across days; tombstone delete + undo; past targets preserved; target bounds; containers CRUD; weekly/monthly/yearly analytics; day-key helpers |
 | `test/unit/sync_service_test.dart` | 7 | guest data uploaded on sign-in without duplicates; offline queue + retry; second device receives history/settings/reminder status; last-write-wins both ways; delete propagation; user isolation; guest mode stays local; account deletion |
-| `test/widget/app_smoke_test.dart` | 2 | the real app boots (router, providers, coordinator, reminder engine): first launch → onboarding; dashboard quick add writes a real log and reschedules reminders |
+| `test/unit/usage_and_update_test.dart` | 12 | usage stats: one ping per day; stable random ID that is not the profile ID; only the documented fields are sent; offline retry; opt-out deletes the record and makes a fresh ID; no backend means nothing is sent; local-only columns are never synced. Update checks: version comparison; 12-hour throttle; Later/skip; failures are silent in the background but reported on demand; GitHub JSON parsing (drafts and pre-releases ignored). Real upgrade from a v1 database keeps water logs. |
+| `test/widget/app_smoke_test.dart` | 3 | the real app boots (router, providers, coordinator, reminder engine): first launch → onboarding; dashboard quick add writes a real log and reschedules reminders; update banner shows a newer release and Later hides it |
 
 ### Database (run: `supabase/tests/run_local.sh`)
 
@@ -44,6 +46,7 @@ Checked:
 - user B can neither read nor write user A's rows;
 - the anon role is denied;
 - `delete_my_account()` deletes only the caller and cascades all their data.
+- Usage stats: anon can record a ping; repeated pings update a single install row with one row per day; neither anon nor signed-in users can read the install tables or the `analytics` views; invalid platform values are rejected; `forget_install` removes the record and its day rows.
 
 ### Not yet verified (must be done on real devices before release)
 

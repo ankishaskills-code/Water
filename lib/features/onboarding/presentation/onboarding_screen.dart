@@ -47,6 +47,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   ReminderConfig _config = const ReminderConfig();
 
   bool _saving = false;
+  bool _shareStats = true;
 
   @override
   void initState() {
@@ -102,6 +103,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       doctorNote: _doctorNote.text,
     );
     await repo.saveSchedule(scheduleCompanion(_config));
+    if (!_shareStats) {
+      await ref.read(usageStatsServiceProvider).setEnabled(false);
+    }
     await repo.completeOnboarding();
     if (requestPermission) {
       final gw = ref.read(notificationGatewayProvider);
@@ -430,6 +434,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: 16),
       Text(l.notificationsExplain),
+      if (ref.watch(cloudEnabledProvider)) ...[
+        const SizedBox(height: 16),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.usageStatsTitle),
+          subtitle: Text(l.usageStatsBody),
+          value: _shareStats,
+          onChanged: (v) => setState(() => _shareStats = v),
+        ),
+      ],
     ],
     bottom: Column(
       children: [

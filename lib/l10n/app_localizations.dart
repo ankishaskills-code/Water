@@ -1670,6 +1670,96 @@ abstract class AppLocalizations {
   /// **'The app is not directed at children under 13 and accounts should be created by an adult.'**
   String get ppChildrenBody;
 
+  /// No description provided for @usageStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous usage stats'**
+  String get usageStatsTitle;
+
+  /// No description provided for @usageStatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day: a random ID, app version, language and country. Never your name, email or water data. Helps us know how many people use the app.'**
+  String get usageStatsBody;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available: v{version}'**
+  String updateAvailableTitle(String version);
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of HydraTrack is ready. Download and install it — your data stays on your phone.'**
+  String get updateAvailableBody;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @checkForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkForUpdates;
+
+  /// No description provided for @upToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version.'**
+  String get upToDate;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates. Check your internet connection.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
+  /// No description provided for @couldNotOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link.'**
+  String get couldNotOpenLink;
+
+  /// No description provided for @ppStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage statistics'**
+  String get ppStatsTitle;
+
+  /// No description provided for @ppStatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If enabled (Settings → Privacy & data), once a day the app sends a random install ID that is not linked to you or your account, plus the app version, platform, language and country from your phone settings. It is used only to count how many people use the app. Turning it off deletes this record.'**
+  String get ppStatsBody;
+
+  /// No description provided for @ppUpdatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update checks'**
+  String get ppUpdatesTitle;
+
+  /// No description provided for @ppUpdatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On Android the app checks GitHub (github.com) for a newer version about twice a day. No personal data is sent; GitHub sees a normal web request.'**
+  String get ppUpdatesBody;
+
   /// No description provided for @tcUseTitle.
   ///
   /// In en, this message translates to:

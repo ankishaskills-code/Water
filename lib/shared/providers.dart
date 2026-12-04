@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase, User;
 
 import '../core/config/env.dart';
@@ -17,6 +20,9 @@ import '../services/reminder/reminder_engine.dart';
 import '../services/reminder/reminder_models.dart';
 import '../services/sync/supabase_remote_store.dart';
 import '../services/sync/sync_service.dart';
+import '../services/update/update_service.dart';
+import '../services/usage/supabase_usage_sender.dart';
+import '../services/usage/usage_stats_service.dart';
 
 /// Overridden in `main()` with the opened database.
 final databaseProvider = Provider<AppDatabase>(
@@ -187,4 +193,45 @@ final syncServiceProvider = Provider<SyncService?>((ref) {
 
 final pendingSyncCountProvider = StreamProvider(
   (ref) => ref.watch(outboxProvider).watchPendingCount(),
+);
+
+// ------------------------------------------------ usage stats & updates
+
+/// App version info from the platform (pubspec `version:`).
+final appInfoProvider = FutureProvider<PackageInfo>(
+  (ref) => PackageInfo.fromPlatform(),
+);
+
+final usageStatsServiceProvider = Provider<UsageStatsService>((ref) {
+  final cloud = ref.watch(cloudEnabledProvider);
+  return UsageStatsService(
+    ref.watch(databaseProvider),
+    cloud ? SupabaseUsageSender(Supabase.instance.client) : null,
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// Null where in-app updates don't apply (iOS: App Store only; or turned
+/// off with UPDATE_REPO='').
+final updateServiceProvider = Provider<UpdateService?>((ref) {
+  if (Env.updateRepo.isEmpty ||
+      defaultTargetPlatform != TargetPlatform.android) {
+    return null;
+  }
+  return UpdateService(
+    ref.watch(databaseProvider),
+    GithubReleaseSource(Env.updateRepo),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// A newer release found during this session (drives the Home banner).
+class AvailableUpdate extends Notifier<ReleaseInfo?> {
+  @override
+  ReleaseInfo? build() => null;
+  void set(ReleaseInfo? r) => state = r;
+}
+
+final availableUpdateProvider = NotifierProvider<AvailableUpdate, ReleaseInfo?>(
+  AvailableUpdate.new,
 );

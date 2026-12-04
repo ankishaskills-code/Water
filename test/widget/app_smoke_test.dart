@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydratrack/app.dart';
+import 'package:hydratrack/core/time/clock.dart';
 import 'package:hydratrack/database/app_database.dart';
 import 'package:hydratrack/features/profile/data/profile_repository.dart';
 import 'package:hydratrack/routing/app_router.dart';
+import 'package:hydratrack/services/update/update_service.dart';
 import 'package:hydratrack/shared/providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +21,7 @@ Future<(AppDatabase, FakeGateway)> _boot(
 }) async {
   final db = memoryDb();
   final gw = FakeGateway();
-  final p = ProfileRepository(db);
+  final p = ProfileRepository(db, clock: FixedClock(DateTime(2026, 12, 4, 7)));
   await p.ensureProfile();
   if (onboarded) await p.completeOnboarding();
   // The app has one process-wide router; start each test from the splash.
@@ -29,6 +31,10 @@ Future<(AppDatabase, FakeGateway)> _boot(
       overrides: [
         databaseProvider.overrideWithValue(db),
         notificationGatewayProvider.overrideWithValue(gw),
+        // Deterministic "now" (the dashboard differs by time of day).
+        clockProvider.overrideWithValue(
+          FixedClock(DateTime(2026, 12, 4, 10, 5)),
+        ),
       ],
       child: const HydraTrackApp(),
     ),
@@ -76,16 +82,49 @@ void main() {
     tester,
   ) async {
     final (db, gw) = await _boot(tester, onboarded: true);
-    // Built in the list's cache extent, below the fold until scrolled.
-    final quick = find.text('250 ml', skipOffstage: false);
+    // Below the open-reminder card: scroll the dashboard to it.
+    final quick = find.text('250 ml');
+    await tester.scrollUntilVisible(
+      quick,
+      150,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(quick, findsOneWidget);
-    await tester.ensureVisible(quick);
-    await tester.pump();
     await tester.tap(quick);
     await _settle(tester, 5);
     final rows = await db.select(db.waterLogs).get();
     expect(rows.single.amountMl, 250);
     expect(gw.scheduleCalls, greaterThan(0));
+    await _teardown(tester, db);
+  });
+
+  testWidgets('update banner: shows a newer release; Later hides it', (
+    tester,
+  ) async {
+    final (db, _) = await _boot(tester, onboarded: true);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HydraTrackApp)),
+    );
+    container
+        .read(availableUpdateProvider.notifier)
+        .set(
+          const ReleaseInfo(
+            version: '1.0.1',
+            pageUrl: 'https://github.com/o/r/releases/tag/v1.0.1',
+          ),
+        );
+    await _settle(tester, 2);
+    expect(find.text('Update available: v1.0.1'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
+
+    await tester.tap(find.text('Later'));
+    await _settle(tester, 3);
+    expect(find.text('Update available: v1.0.1'), findsNothing);
     await _teardown(tester, db);
   });
 }

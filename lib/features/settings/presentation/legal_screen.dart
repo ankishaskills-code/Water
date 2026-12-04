@@ -24,6 +24,8 @@ class LegalScreen extends StatelessWidget {
             (l.ppSharingTitle, l.ppSharingBody),
             (l.ppRightsTitle, l.ppRightsBody),
             (l.ppMedicalTitle, l.ppMedicalBody),
+            (l.ppStatsTitle, l.ppStatsBody),
+            (l.ppUpdatesTitle, l.ppUpdatesBody),
             (l.ppChildrenTitle, l.ppChildrenBody),
           ]
         : [
@@ -39,7 +41,7 @@ class LegalScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            l.legalUpdated('2026-12-03'),
+            l.legalUpdated('2026-12-04'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           for (final (t, b) in sections) ...[

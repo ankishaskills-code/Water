@@ -58,15 +58,18 @@ class AppCoordinator {
   }
 
   Future<void> onStart() async {
-    _connSub = Connectivity().onConnectivityChanged.listen((r) {
-      final wasOnline = _online;
-      _online = r.any((c) => c != ConnectivityResult.none);
-      if (_online && !wasOnline) syncCloud();
-    }, onError: (Object _) {
-      // Connectivity unavailable on this platform/build: assume online and
-      // let sync attempts fail and retry through the outbox instead.
-      _online = true;
-    });
+    _connSub = Connectivity().onConnectivityChanged.listen(
+      (r) {
+        final wasOnline = _online;
+        _online = r.any((c) => c != ConnectivityResult.none);
+        if (_online && !wasOnline) syncCloud();
+      },
+      onError: (Object _) {
+        // Connectivity unavailable on this platform/build: assume online and
+        // let sync attempts fail and retry through the outbox instead.
+        _online = true;
+      },
+    );
     if (Env.isCloudConfigured) {
       _authSub = Supabase.instance.client.auth.onAuthStateChange.listen(
         (state) => _onAuth(state),
@@ -88,6 +91,46 @@ class AppCoordinator {
     ref.read(refreshTickProvider.notifier).bump();
     await afterLocalChange();
     await syncCloud();
+    unawaited(_usageAndUpdates());
+  }
+
+  /// Anonymous daily ping (if allowed) and the update check. Never throws.
+  Future<void> _usageAndUpdates() async {
+    String version;
+    try {
+      version = (await ref.read(appInfoProvider.future)).version;
+    } catch (_) {
+      return;
+    }
+    if (_online) {
+      final locale = PlatformDispatcher.instance.locale;
+      try {
+        await ref
+            .read(usageStatsServiceProvider)
+            .maybePing(
+              platform: switch (defaultTargetPlatform) {
+                TargetPlatform.android => 'android',
+                TargetPlatform.iOS => 'ios',
+                _ => 'other',
+              },
+              appVersion: version,
+              locale: locale.languageCode,
+              country: locale.countryCode,
+            );
+      } catch (e) {
+        debugPrint('Usage ping skipped: $e');
+      }
+    }
+    final updates = ref.read(updateServiceProvider);
+    if (updates == null || !_online) return;
+    try {
+      final r = await updates.check(version);
+      if (r != null && ref.mounted) {
+        ref.read(availableUpdateProvider.notifier).set(r);
+      }
+    } catch (e) {
+      debugPrint('Update check skipped: $e');
+    }
   }
 
   Future<void> _onAuth(AuthState state) async {

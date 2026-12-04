@@ -456,6 +456,35 @@
   "ppMedicalBody": "HydraTrack is a habit tracker, not a medical device, and does not provide medical recommendations.",
   "ppChildrenTitle": "Children",
   "ppChildrenBody": "The app is not directed at children under 13 and accounts should be created by an adult.",
+  "usageStatsTitle": "Share anonymous usage stats",
+  "usageStatsBody": "Once a day: a random ID, app version, language and country. Never your name, email or water data. Helps us know how many people use the app.",
+  "updateAvailableTitle": "Update available: v{version}",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableBody": "A new version of HydraTrack is ready. Download and install it — your data stays on your phone.",
+  "download": "Download",
+  "later": "Later",
+  "checkForUpdates": "Check for updates",
+  "upToDate": "You have the latest version.",
+  "updateCheckFailed": "Couldn't check for updates. Check your internet connection.",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotOpenLink": "Couldn't open the link.",
+  "ppStatsTitle": "Anonymous usage statistics",
+  "ppStatsBody": "If enabled (Settings → Privacy & data), once a day the app sends a random install ID that is not linked to you or your account, plus the app version, platform, language and country from your phone settings. It is used only to count how many people use the app. Turning it off deletes this record.",
+  "ppUpdatesTitle": "Update checks",
+  "ppUpdatesBody": "On Android the app checks GitHub (github.com) for a newer version about twice a day. No personal data is sent; GitHub sees a normal web request.",
   "tcUseTitle": "Using HydraTrack",
   "tcUseBody": "HydraTrack is provided free of charge for personal use. Do not misuse the service or attempt to access other users' data.",
   "tcMedicalTitle": "Health disclaimer",

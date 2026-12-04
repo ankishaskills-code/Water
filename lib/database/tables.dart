@@ -210,6 +210,24 @@ class UserPreferences extends Table {
       boolean().withDefault(const Constant(false))();
   TextColumn get lastReconciledDate => text().nullable()();
   DateTimeColumn get lastPulledAt => dateTime().nullable()();
+
+  // ---- Device-local only (never synced) -------------------------------
+
+  /// User consent for the anonymous daily usage ping.
+  BoolColumn get shareUsageStats =>
+      boolean().withDefault(const Constant(true))();
+
+  /// Random id used only for the anonymous ping; not linked to the profile
+  /// or account. Cleared (and a new one made) when the user opts out.
+  TextColumn get installId => text().nullable()();
+
+  /// Local date (yyyy-MM-dd) of the last successful usage ping.
+  TextColumn get lastPingDate => text().nullable()();
+  DateTimeColumn get lastUpdateCheckAt => dateTime().nullable()();
+
+  /// Release the user chose to ignore ("Later").
+  TextColumn get skippedUpdateVersion => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 

@@ -9,6 +9,7 @@ import '../../../routing/app_router.dart';
 import '../../../services/app_coordinator.dart';
 import '../../../shared/providers.dart';
 import '../../../shared/widgets/common.dart';
+import '../../update/presentation/update_banner.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,6 +20,28 @@ class SettingsScreen extends ConsumerWidget {
     await ref.read(appCoordinatorProvider).afterLocalChange();
   }
 
+  Future<void> _checkForUpdates(
+    BuildContext context,
+    WidgetRef ref,
+    String version,
+  ) async {
+    final l = context.l10n;
+    try {
+      final r = await ref
+          .read(updateServiceProvider)!
+          .check(version, force: true);
+      ref.read(availableUpdateProvider.notifier).set(r);
+      if (!context.mounted) return;
+      if (r == null) {
+        context.toast(l.upToDate);
+      } else {
+        await openRelease(context, r);
+      }
+    } catch (_) {
+      if (context.mounted) context.toast(l.updateCheckFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -27,6 +50,8 @@ class SettingsScreen extends ConsumerWidget {
     final cloud = ref.watch(cloudEnabledProvider);
     final user = ref.watch(authUserProvider).value;
     final pending = ref.watch(pendingSyncCountProvider).value ?? 0;
+    final updates = ref.watch(updateServiceProvider);
+    final version = ref.watch(appInfoProvider).value?.version;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.navSettings)),
@@ -193,6 +218,16 @@ class SettingsScreen extends ConsumerWidget {
           Card(
             child: Column(
               children: [
+                if (cloud && prefs != null)
+                  SwitchListTile(
+                    secondary: const Icon(Icons.insights_outlined),
+                    title: Text(l.usageStatsTitle),
+                    subtitle: Text(l.usageStatsBody),
+                    isThreeLine: true,
+                    value: prefs.shareUsageStats,
+                    onChanged: (v) =>
+                        ref.read(usageStatsServiceProvider).setEnabled(v),
+                  ),
                 ListTile(
                   leading: const Icon(Icons.ios_share),
                   title: Text(l.exportData),
@@ -228,10 +263,24 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (updates != null) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.system_update_outlined),
+                title: Text(l.checkForUpdates),
+                subtitle: version == null ? null : Text(l.appVersion(version)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: version == null
+                    ? null
+                    : () => _checkForUpdates(context, ref, version),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Center(
             child: Text(
-              'HydraTrack 1.0.0 · ${l.tagline}',
+              'HydraTrack ${version ?? ''} · ${l.tagline}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),

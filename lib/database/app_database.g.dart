@@ -5211,6 +5211,66 @@ class $UserPreferencesTable extends UserPreferences
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _shareUsageStatsMeta = const VerificationMeta(
+    'shareUsageStats',
+  );
+  @override
+  late final GeneratedColumn<bool> shareUsageStats = GeneratedColumn<bool>(
+    'share_usage_stats',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("share_usage_stats" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _installIdMeta = const VerificationMeta(
+    'installId',
+  );
+  @override
+  late final GeneratedColumn<String> installId = GeneratedColumn<String>(
+    'install_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastPingDateMeta = const VerificationMeta(
+    'lastPingDate',
+  );
+  @override
+  late final GeneratedColumn<String> lastPingDate = GeneratedColumn<String>(
+    'last_ping_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastUpdateCheckAtMeta = const VerificationMeta(
+    'lastUpdateCheckAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastUpdateCheckAt =
+      GeneratedColumn<DateTime>(
+        'last_update_check_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _skippedUpdateVersionMeta =
+      const VerificationMeta('skippedUpdateVersion');
+  @override
+  late final GeneratedColumn<String> skippedUpdateVersion =
+      GeneratedColumn<String>(
+        'skipped_update_version',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5243,6 +5303,11 @@ class $UserPreferencesTable extends UserPreferences
     permissionGuideSeen,
     lastReconciledDate,
     lastPulledAt,
+    shareUsageStats,
+    installId,
+    lastPingDate,
+    lastUpdateCheckAt,
+    skippedUpdateVersion,
     createdAt,
     updatedAt,
   ];
@@ -5316,6 +5381,48 @@ class $UserPreferencesTable extends UserPreferences
         ),
       );
     }
+    if (data.containsKey('share_usage_stats')) {
+      context.handle(
+        _shareUsageStatsMeta,
+        shareUsageStats.isAcceptableOrUnknown(
+          data['share_usage_stats']!,
+          _shareUsageStatsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('install_id')) {
+      context.handle(
+        _installIdMeta,
+        installId.isAcceptableOrUnknown(data['install_id']!, _installIdMeta),
+      );
+    }
+    if (data.containsKey('last_ping_date')) {
+      context.handle(
+        _lastPingDateMeta,
+        lastPingDate.isAcceptableOrUnknown(
+          data['last_ping_date']!,
+          _lastPingDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_update_check_at')) {
+      context.handle(
+        _lastUpdateCheckAtMeta,
+        lastUpdateCheckAt.isAcceptableOrUnknown(
+          data['last_update_check_at']!,
+          _lastUpdateCheckAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('skipped_update_version')) {
+      context.handle(
+        _skippedUpdateVersionMeta,
+        skippedUpdateVersion.isAcceptableOrUnknown(
+          data['skipped_update_version']!,
+          _skippedUpdateVersionMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -5377,6 +5484,26 @@ class $UserPreferencesTable extends UserPreferences
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_pulled_at'],
       ),
+      shareUsageStats: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}share_usage_stats'],
+      )!,
+      installId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}install_id'],
+      ),
+      lastPingDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_ping_date'],
+      ),
+      lastUpdateCheckAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_update_check_at'],
+      ),
+      skippedUpdateVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skipped_update_version'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -5408,6 +5535,20 @@ class UserPreferencesRow extends DataClass
   final bool permissionGuideSeen;
   final String? lastReconciledDate;
   final DateTime? lastPulledAt;
+
+  /// User consent for the anonymous daily usage ping.
+  final bool shareUsageStats;
+
+  /// Random id used only for the anonymous ping; not linked to the profile
+  /// or account. Cleared (and a new one made) when the user opts out.
+  final String? installId;
+
+  /// Local date (yyyy-MM-dd) of the last successful usage ping.
+  final String? lastPingDate;
+  final DateTime? lastUpdateCheckAt;
+
+  /// Release the user chose to ignore ("Later").
+  final String? skippedUpdateVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   const UserPreferencesRow({
@@ -5419,6 +5560,11 @@ class UserPreferencesRow extends DataClass
     required this.permissionGuideSeen,
     this.lastReconciledDate,
     this.lastPulledAt,
+    required this.shareUsageStats,
+    this.installId,
+    this.lastPingDate,
+    this.lastUpdateCheckAt,
+    this.skippedUpdateVersion,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -5436,6 +5582,19 @@ class UserPreferencesRow extends DataClass
     }
     if (!nullToAbsent || lastPulledAt != null) {
       map['last_pulled_at'] = Variable<DateTime>(lastPulledAt);
+    }
+    map['share_usage_stats'] = Variable<bool>(shareUsageStats);
+    if (!nullToAbsent || installId != null) {
+      map['install_id'] = Variable<String>(installId);
+    }
+    if (!nullToAbsent || lastPingDate != null) {
+      map['last_ping_date'] = Variable<String>(lastPingDate);
+    }
+    if (!nullToAbsent || lastUpdateCheckAt != null) {
+      map['last_update_check_at'] = Variable<DateTime>(lastUpdateCheckAt);
+    }
+    if (!nullToAbsent || skippedUpdateVersion != null) {
+      map['skipped_update_version'] = Variable<String>(skippedUpdateVersion);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -5456,6 +5615,19 @@ class UserPreferencesRow extends DataClass
       lastPulledAt: lastPulledAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastPulledAt),
+      shareUsageStats: Value(shareUsageStats),
+      installId: installId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(installId),
+      lastPingDate: lastPingDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPingDate),
+      lastUpdateCheckAt: lastUpdateCheckAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastUpdateCheckAt),
+      skippedUpdateVersion: skippedUpdateVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skippedUpdateVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -5479,6 +5651,15 @@ class UserPreferencesRow extends DataClass
         json['lastReconciledDate'],
       ),
       lastPulledAt: serializer.fromJson<DateTime?>(json['lastPulledAt']),
+      shareUsageStats: serializer.fromJson<bool>(json['shareUsageStats']),
+      installId: serializer.fromJson<String?>(json['installId']),
+      lastPingDate: serializer.fromJson<String?>(json['lastPingDate']),
+      lastUpdateCheckAt: serializer.fromJson<DateTime?>(
+        json['lastUpdateCheckAt'],
+      ),
+      skippedUpdateVersion: serializer.fromJson<String?>(
+        json['skippedUpdateVersion'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -5495,6 +5676,11 @@ class UserPreferencesRow extends DataClass
       'permissionGuideSeen': serializer.toJson<bool>(permissionGuideSeen),
       'lastReconciledDate': serializer.toJson<String?>(lastReconciledDate),
       'lastPulledAt': serializer.toJson<DateTime?>(lastPulledAt),
+      'shareUsageStats': serializer.toJson<bool>(shareUsageStats),
+      'installId': serializer.toJson<String?>(installId),
+      'lastPingDate': serializer.toJson<String?>(lastPingDate),
+      'lastUpdateCheckAt': serializer.toJson<DateTime?>(lastUpdateCheckAt),
+      'skippedUpdateVersion': serializer.toJson<String?>(skippedUpdateVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -5509,6 +5695,11 @@ class UserPreferencesRow extends DataClass
     bool? permissionGuideSeen,
     Value<String?> lastReconciledDate = const Value.absent(),
     Value<DateTime?> lastPulledAt = const Value.absent(),
+    bool? shareUsageStats,
+    Value<String?> installId = const Value.absent(),
+    Value<String?> lastPingDate = const Value.absent(),
+    Value<DateTime?> lastUpdateCheckAt = const Value.absent(),
+    Value<String?> skippedUpdateVersion = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => UserPreferencesRow(
@@ -5522,6 +5713,15 @@ class UserPreferencesRow extends DataClass
         ? lastReconciledDate.value
         : this.lastReconciledDate,
     lastPulledAt: lastPulledAt.present ? lastPulledAt.value : this.lastPulledAt,
+    shareUsageStats: shareUsageStats ?? this.shareUsageStats,
+    installId: installId.present ? installId.value : this.installId,
+    lastPingDate: lastPingDate.present ? lastPingDate.value : this.lastPingDate,
+    lastUpdateCheckAt: lastUpdateCheckAt.present
+        ? lastUpdateCheckAt.value
+        : this.lastUpdateCheckAt,
+    skippedUpdateVersion: skippedUpdateVersion.present
+        ? skippedUpdateVersion.value
+        : this.skippedUpdateVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -5543,6 +5743,19 @@ class UserPreferencesRow extends DataClass
       lastPulledAt: data.lastPulledAt.present
           ? data.lastPulledAt.value
           : this.lastPulledAt,
+      shareUsageStats: data.shareUsageStats.present
+          ? data.shareUsageStats.value
+          : this.shareUsageStats,
+      installId: data.installId.present ? data.installId.value : this.installId,
+      lastPingDate: data.lastPingDate.present
+          ? data.lastPingDate.value
+          : this.lastPingDate,
+      lastUpdateCheckAt: data.lastUpdateCheckAt.present
+          ? data.lastUpdateCheckAt.value
+          : this.lastUpdateCheckAt,
+      skippedUpdateVersion: data.skippedUpdateVersion.present
+          ? data.skippedUpdateVersion.value
+          : this.skippedUpdateVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -5559,6 +5772,11 @@ class UserPreferencesRow extends DataClass
           ..write('permissionGuideSeen: $permissionGuideSeen, ')
           ..write('lastReconciledDate: $lastReconciledDate, ')
           ..write('lastPulledAt: $lastPulledAt, ')
+          ..write('shareUsageStats: $shareUsageStats, ')
+          ..write('installId: $installId, ')
+          ..write('lastPingDate: $lastPingDate, ')
+          ..write('lastUpdateCheckAt: $lastUpdateCheckAt, ')
+          ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -5575,6 +5793,11 @@ class UserPreferencesRow extends DataClass
     permissionGuideSeen,
     lastReconciledDate,
     lastPulledAt,
+    shareUsageStats,
+    installId,
+    lastPingDate,
+    lastUpdateCheckAt,
+    skippedUpdateVersion,
     createdAt,
     updatedAt,
   );
@@ -5590,6 +5813,11 @@ class UserPreferencesRow extends DataClass
           other.permissionGuideSeen == this.permissionGuideSeen &&
           other.lastReconciledDate == this.lastReconciledDate &&
           other.lastPulledAt == this.lastPulledAt &&
+          other.shareUsageStats == this.shareUsageStats &&
+          other.installId == this.installId &&
+          other.lastPingDate == this.lastPingDate &&
+          other.lastUpdateCheckAt == this.lastUpdateCheckAt &&
+          other.skippedUpdateVersion == this.skippedUpdateVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -5603,6 +5831,11 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
   final Value<bool> permissionGuideSeen;
   final Value<String?> lastReconciledDate;
   final Value<DateTime?> lastPulledAt;
+  final Value<bool> shareUsageStats;
+  final Value<String?> installId;
+  final Value<String?> lastPingDate;
+  final Value<DateTime?> lastUpdateCheckAt;
+  final Value<String?> skippedUpdateVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -5615,6 +5848,11 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     this.permissionGuideSeen = const Value.absent(),
     this.lastReconciledDate = const Value.absent(),
     this.lastPulledAt = const Value.absent(),
+    this.shareUsageStats = const Value.absent(),
+    this.installId = const Value.absent(),
+    this.lastPingDate = const Value.absent(),
+    this.lastUpdateCheckAt = const Value.absent(),
+    this.skippedUpdateVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -5628,6 +5866,11 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     this.permissionGuideSeen = const Value.absent(),
     this.lastReconciledDate = const Value.absent(),
     this.lastPulledAt = const Value.absent(),
+    this.shareUsageStats = const Value.absent(),
+    this.installId = const Value.absent(),
+    this.lastPingDate = const Value.absent(),
+    this.lastUpdateCheckAt = const Value.absent(),
+    this.skippedUpdateVersion = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -5644,6 +5887,11 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     Expression<bool>? permissionGuideSeen,
     Expression<String>? lastReconciledDate,
     Expression<DateTime>? lastPulledAt,
+    Expression<bool>? shareUsageStats,
+    Expression<String>? installId,
+    Expression<String>? lastPingDate,
+    Expression<DateTime>? lastUpdateCheckAt,
+    Expression<String>? skippedUpdateVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -5659,6 +5907,12 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
       if (lastReconciledDate != null)
         'last_reconciled_date': lastReconciledDate,
       if (lastPulledAt != null) 'last_pulled_at': lastPulledAt,
+      if (shareUsageStats != null) 'share_usage_stats': shareUsageStats,
+      if (installId != null) 'install_id': installId,
+      if (lastPingDate != null) 'last_ping_date': lastPingDate,
+      if (lastUpdateCheckAt != null) 'last_update_check_at': lastUpdateCheckAt,
+      if (skippedUpdateVersion != null)
+        'skipped_update_version': skippedUpdateVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -5674,6 +5928,11 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     Value<bool>? permissionGuideSeen,
     Value<String?>? lastReconciledDate,
     Value<DateTime?>? lastPulledAt,
+    Value<bool>? shareUsageStats,
+    Value<String?>? installId,
+    Value<String?>? lastPingDate,
+    Value<DateTime?>? lastUpdateCheckAt,
+    Value<String?>? skippedUpdateVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -5687,6 +5946,11 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
       permissionGuideSeen: permissionGuideSeen ?? this.permissionGuideSeen,
       lastReconciledDate: lastReconciledDate ?? this.lastReconciledDate,
       lastPulledAt: lastPulledAt ?? this.lastPulledAt,
+      shareUsageStats: shareUsageStats ?? this.shareUsageStats,
+      installId: installId ?? this.installId,
+      lastPingDate: lastPingDate ?? this.lastPingDate,
+      lastUpdateCheckAt: lastUpdateCheckAt ?? this.lastUpdateCheckAt,
+      skippedUpdateVersion: skippedUpdateVersion ?? this.skippedUpdateVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -5720,6 +5984,23 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
     if (lastPulledAt.present) {
       map['last_pulled_at'] = Variable<DateTime>(lastPulledAt.value);
     }
+    if (shareUsageStats.present) {
+      map['share_usage_stats'] = Variable<bool>(shareUsageStats.value);
+    }
+    if (installId.present) {
+      map['install_id'] = Variable<String>(installId.value);
+    }
+    if (lastPingDate.present) {
+      map['last_ping_date'] = Variable<String>(lastPingDate.value);
+    }
+    if (lastUpdateCheckAt.present) {
+      map['last_update_check_at'] = Variable<DateTime>(lastUpdateCheckAt.value);
+    }
+    if (skippedUpdateVersion.present) {
+      map['skipped_update_version'] = Variable<String>(
+        skippedUpdateVersion.value,
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5743,6 +6024,11 @@ class UserPreferencesCompanion extends UpdateCompanion<UserPreferencesRow> {
           ..write('permissionGuideSeen: $permissionGuideSeen, ')
           ..write('lastReconciledDate: $lastReconciledDate, ')
           ..write('lastPulledAt: $lastPulledAt, ')
+          ..write('shareUsageStats: $shareUsageStats, ')
+          ..write('installId: $installId, ')
+          ..write('lastPingDate: $lastPingDate, ')
+          ..write('lastUpdateCheckAt: $lastUpdateCheckAt, ')
+          ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -9999,6 +10285,11 @@ typedef $$UserPreferencesTableCreateCompanionBuilder =
       Value<bool> permissionGuideSeen,
       Value<String?> lastReconciledDate,
       Value<DateTime?> lastPulledAt,
+      Value<bool> shareUsageStats,
+      Value<String?> installId,
+      Value<String?> lastPingDate,
+      Value<DateTime?> lastUpdateCheckAt,
+      Value<String?> skippedUpdateVersion,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -10013,6 +10304,11 @@ typedef $$UserPreferencesTableUpdateCompanionBuilder =
       Value<bool> permissionGuideSeen,
       Value<String?> lastReconciledDate,
       Value<DateTime?> lastPulledAt,
+      Value<bool> shareUsageStats,
+      Value<String?> installId,
+      Value<String?> lastPingDate,
+      Value<DateTime?> lastUpdateCheckAt,
+      Value<String?> skippedUpdateVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -10090,6 +10386,31 @@ class $$UserPreferencesTableFilterComposer
 
   ColumnFilters<DateTime> get lastPulledAt => $composableBuilder(
     column: $table.lastPulledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get shareUsageStats => $composableBuilder(
+    column: $table.shareUsageStats,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get installId => $composableBuilder(
+    column: $table.installId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastPingDate => $composableBuilder(
+    column: $table.lastPingDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastUpdateCheckAt => $composableBuilder(
+    column: $table.lastUpdateCheckAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skippedUpdateVersion => $composableBuilder(
+    column: $table.skippedUpdateVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10171,6 +10492,31 @@ class $$UserPreferencesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get shareUsageStats => $composableBuilder(
+    column: $table.shareUsageStats,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get installId => $composableBuilder(
+    column: $table.installId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastPingDate => $composableBuilder(
+    column: $table.lastPingDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastUpdateCheckAt => $composableBuilder(
+    column: $table.lastUpdateCheckAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skippedUpdateVersion => $composableBuilder(
+    column: $table.skippedUpdateVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -10243,6 +10589,29 @@ class $$UserPreferencesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get shareUsageStats => $composableBuilder(
+    column: $table.shareUsageStats,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get installId =>
+      $composableBuilder(column: $table.installId, builder: (column) => column);
+
+  GeneratedColumn<String> get lastPingDate => $composableBuilder(
+    column: $table.lastPingDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastUpdateCheckAt => $composableBuilder(
+    column: $table.lastUpdateCheckAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get skippedUpdateVersion => $composableBuilder(
+    column: $table.skippedUpdateVersion,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -10311,6 +10680,11 @@ class $$UserPreferencesTableTableManager
                 Value<bool> permissionGuideSeen = const Value.absent(),
                 Value<String?> lastReconciledDate = const Value.absent(),
                 Value<DateTime?> lastPulledAt = const Value.absent(),
+                Value<bool> shareUsageStats = const Value.absent(),
+                Value<String?> installId = const Value.absent(),
+                Value<String?> lastPingDate = const Value.absent(),
+                Value<DateTime?> lastUpdateCheckAt = const Value.absent(),
+                Value<String?> skippedUpdateVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10323,6 +10697,11 @@ class $$UserPreferencesTableTableManager
                 permissionGuideSeen: permissionGuideSeen,
                 lastReconciledDate: lastReconciledDate,
                 lastPulledAt: lastPulledAt,
+                shareUsageStats: shareUsageStats,
+                installId: installId,
+                lastPingDate: lastPingDate,
+                lastUpdateCheckAt: lastUpdateCheckAt,
+                skippedUpdateVersion: skippedUpdateVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -10337,6 +10716,11 @@ class $$UserPreferencesTableTableManager
                 Value<bool> permissionGuideSeen = const Value.absent(),
                 Value<String?> lastReconciledDate = const Value.absent(),
                 Value<DateTime?> lastPulledAt = const Value.absent(),
+                Value<bool> shareUsageStats = const Value.absent(),
+                Value<String?> installId = const Value.absent(),
+                Value<String?> lastPingDate = const Value.absent(),
+                Value<DateTime?> lastUpdateCheckAt = const Value.absent(),
+                Value<String?> skippedUpdateVersion = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -10349,6 +10733,11 @@ class $$UserPreferencesTableTableManager
                 permissionGuideSeen: permissionGuideSeen,
                 lastReconciledDate: lastReconciledDate,
                 lastPulledAt: lastPulledAt,
+                shareUsageStats: shareUsageStats,
+                installId: installId,
+                lastPingDate: lastPingDate,
+                lastUpdateCheckAt: lastUpdateCheckAt,
+                skippedUpdateVersion: skippedUpdateVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

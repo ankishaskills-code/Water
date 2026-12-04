@@ -50,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -58,6 +58,19 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       for (final sql in _indexes) {
         await customStatement(sql);
+      }
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // v2: anonymous usage stats consent + update checker state.
+        await m.addColumn(userPreferences, userPreferences.shareUsageStats);
+        await m.addColumn(userPreferences, userPreferences.installId);
+        await m.addColumn(userPreferences, userPreferences.lastPingDate);
+        await m.addColumn(userPreferences, userPreferences.lastUpdateCheckAt);
+        await m.addColumn(
+          userPreferences,
+          userPreferences.skippedUpdateVersion,
+        );
       }
     },
     beforeOpen: (details) async {

@@ -25,6 +25,8 @@ HydraTrack is an offline-first water tracker for Android and iOS, built with Flu
 | Analytics | Daily, weekly, monthly and yearly reports: totals, average, completion rate, best day, goal days, streak. A hydration calendar. All built from your real records only. |
 | Containers | Manage your own glasses, bottles and cups. |
 | Data | CSV export (water logs, daily summaries, reminder history), privacy policy, terms, and account and data deletion. |
+| Usage stats | Optional anonymous daily ping (random ID, version, language, country) so you can see how many people use the app. Users can switch it off; switching off deletes their record. |
+| Updates (Android) | The app checks this repo's GitHub Releases about twice a day and shows an "Update available" banner with a Download button. Settings also has "Check for updates". |
 
 ## 2. How "Reminder Until Done" works
 
@@ -142,7 +144,7 @@ Without any configuration the app runs in **local-only mode**: no account screen
    supabase db push
    ```
 
-   Or paste `supabase/migrations/20261203000000_init_hydratrack.sql` into **SQL Editor → Run**.
+   Or paste each file in `supabase/migrations/` into **SQL Editor → Run**, in name order: first `20261203000000_init_hydratrack.sql`, then `20261205000000_usage_stats.sql`.
 
 3. Auth: enable **Email** provider (Authentication → Providers). If you keep "Confirm email" on, users must verify before first sign-in.
 
@@ -229,8 +231,44 @@ The application ID is `com.hydratrack.hydratrack`. Change it in `android/app/bui
 - Local data is stored in SQLite on the device. Cloud data is protected by Postgres **Row Level Security**: each user can read and write only their own rows. RLS is forced, and the anon role has no table access.
 - The app ships only the publishable key. Account deletion uses a `SECURITY DEFINER` function, `delete_my_account()`, which can delete only the caller, so no service-role key is ever needed on the device.
 - Auth session tokens are stored in the platform keystore (flutter_secure_storage).
-- No analytics, ads or third-party tracking. Hydration data is never sold.
+- No ads, no analytics SDKs, no third-party tracking. Hydration data is never sold.
+- Optional anonymous usage stats (see §8). No name, email, hydration data or IP address is stored. Users can opt out in onboarding or in Settings → Privacy & data.
 
-## 8. Status
+## 8. How many people use the app (usage stats)
+
+This needs cloud sync to be configured (§5). In Supabase, open **SQL Editor** and run:
+
+```sql
+select * from analytics.overview;
+```
+
+It returns total installs, active today, active in the last 7 and 30 days, new installs in the last 7 days, and signed-up users.
+
+| View | Shows |
+|---|---|
+| `analytics.daily_active` | Active installs per day |
+| `analytics.daily_new` | New installs per day |
+| `analytics.by_version` | Installs per app version, including how many are still active |
+| `analytics.by_country` | Installs per country (from the phone's language settings) |
+
+Signed-up accounts are also listed under **Authentication → Users**. These views are not reachable through the app's API key; only you can see them from the dashboard.
+
+## 9. Publishing an update (APK via GitHub Releases)
+
+1. Bump `version:` in `pubspec.yaml`, e.g. `1.1.0+2` → `1.2.0+3`. The number after `+` must always increase.
+2. Build the APK:
+
+   ```bash
+   flutter build apk --release --dart-define-from-file=env.json
+   ```
+
+3. Create a GitHub Release with the tag `v1.2.0` (matching the version) and attach `build/app/outputs/flutter-apk/app-release.apk`. Write the changes in the release notes.
+4. Within about 12 hours, apps on older versions show "Update available" and the Download button fetches the APK. Users install it over the old version, and their data is kept.
+
+Notes:
+- Drafts and pre-releases are ignored, so you can prepare a release without notifying anyone.
+- Every update must be signed with the **same key** as the installed app, or Android refuses to install it over the old version. Keep `android/key.properties` and the keystore safe.
+
+## 10. Status
 
 See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for phase status, the test report, known limitations and the store release checklist.

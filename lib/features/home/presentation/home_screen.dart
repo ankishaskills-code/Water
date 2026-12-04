@@ -10,6 +10,7 @@ import '../../../services/app_coordinator.dart';
 import '../../../services/reminder/reminder_engine.dart';
 import '../../../shared/providers.dart';
 import '../../../shared/widgets/common.dart';
+import '../../update/presentation/update_banner.dart';
 import '../../water_log/application/water_actions.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -45,6 +46,7 @@ class HomeScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
             children: [
+              const UpdateBanner(),
               Text(
                 name == null ? l.helloGuest : l.helloName(name),
                 style: Theme.of(context).textTheme.headlineSmall
