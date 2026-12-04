@@ -4,6 +4,7 @@ import 'dart:ui' show Color;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:hydra_ringer/hydra_ringer.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -20,6 +21,10 @@ class ReminderActions {
   /// Alarm-style channel. Android channel settings (sound, importance) are
   /// fixed once created, so a style change needs a new id.
   static const channelId = 'hydration_alarms';
+
+  /// Android with the ringer service: the notification itself is silent
+  /// (the service plays the tone), so one channel serves every tone.
+  static const ringChannelId = 'hydration_ring';
 
   /// Channels used by older versions; deleted on start.
   static const legacyChannelIds = ['hydration_reminders'];
@@ -79,6 +84,13 @@ class LocalNotificationGateway implements NotificationGateway {
   @override
   String get timeZoneName => _tzName;
 
+  /// Android with exact alarms: the ringer service rings until the
+  /// reminder is answered. Otherwise the notification sound alerts.
+  bool get _ring => Platform.isAndroid && (_exactAllowed ?? false);
+
+  @override
+  String get alertStyle => _ring ? 'ring' : 'sound';
+
   @override
   int get budget => Platform.isIOS ? 60 : 200;
 
@@ -133,6 +145,8 @@ class LocalNotificationGateway implements NotificationGateway {
     );
     _initialized = true;
     await _refreshExact();
+    // Ringer mode uses one silent channel; drop the per-tone sound channels.
+    if (_ring) await removeUnusedAlarmChannels(null);
     for (final id in ReminderActions.legacyChannelIds) {
       try {
         await _android?.deleteNotificationChannel(channelId: id);
@@ -210,7 +224,9 @@ class LocalNotificationGateway implements NotificationGateway {
     Duration? timeoutAfter,
     String? soundUri,
   }) => AndroidNotificationDetails(
-    ReminderActions.channelFor(soundUri),
+    _ring
+        ? ReminderActions.ringChannelId
+        : ReminderActions.channelFor(soundUri),
     channelName,
     channelDescription: channelDescription,
     importance: Importance.max,
@@ -219,14 +235,18 @@ class LocalNotificationGateway implements NotificationGateway {
     // Alarm behaviour: alarm tone on the alarm stream (plays in silent mode
     // like an alarm clock), repeating until answered, vibration, full screen
     // over the lock screen.
-    playSound: true,
-    sound: UriAndroidNotificationSound(
-      soundUri ?? ReminderActions.defaultSound,
-    ),
+    // With the ringer service the notification is silent: the service
+    // plays the tone and vibrates until the reminder is answered.
+    playSound: !_ring,
+    sound: _ring
+        ? null
+        : UriAndroidNotificationSound(soundUri ?? ReminderActions.defaultSound),
     audioAttributesUsage: AudioAttributesUsage.alarm,
-    additionalFlags: Int32List.fromList(const [_flagInsistent]),
-    enableVibration: true,
-    vibrationPattern: Int64List.fromList(const [0, 800, 500, 800, 500, 800]),
+    additionalFlags: _ring ? null : Int32List.fromList(const [_flagInsistent]),
+    enableVibration: !_ring,
+    vibrationPattern: _ring
+        ? null
+        : Int64List.fromList(const [0, 800, 500, 800, 500, 800]),
     fullScreenIntent: true,
     visibility: NotificationVisibility.public,
     icon: 'ic_stat_drop',
@@ -259,9 +279,19 @@ class LocalNotificationGateway implements NotificationGateway {
     Duration delay = const Duration(seconds: 10),
   }) async {
     await _refreshExact();
+    final at = tz.TZDateTime.now(tz.local).add(delay);
+    if (_ring) {
+      await HydraRinger.schedule(
+        id: testAlarmId,
+        at: at,
+        title: title,
+        body: body,
+        soundUri: soundUri,
+      );
+    }
     await plugin.zonedSchedule(
       id: testAlarmId,
-      scheduledDate: tz.TZDateTime.now(tz.local).add(delay),
+      scheduledDate: at,
       notificationDetails: NotificationDetails(
         android: _alarmDetails(
           channelName: channelName,
@@ -295,10 +325,15 @@ class LocalNotificationGateway implements NotificationGateway {
   Future<void> removeUnusedAlarmChannels(String? soundUri) async {
     final android = _android;
     if (android == null) return;
-    final keep = ReminderActions.channelFor(soundUri);
+    final keep = _ring
+        ? ReminderActions.ringChannelId
+        : ReminderActions.channelFor(soundUri);
     try {
       for (final ch in await android.getNotificationChannels() ?? const []) {
-        if (ch.id.startsWith(ReminderActions.channelId) && ch.id != keep) {
+        final ours =
+            ch.id.startsWith(ReminderActions.channelId) ||
+            ch.id == ReminderActions.ringChannelId;
+        if (ours && ch.id != keep) {
           await android.deleteNotificationChannel(channelId: ch.id);
         }
       }
@@ -377,8 +412,20 @@ class LocalNotificationGateway implements NotificationGateway {
       body: c.body,
       payload: payload.encode(),
     );
+    if (_ring) {
+      await HydraRinger.schedule(
+        id: n.id,
+        at: n.fireAt,
+        title: c.title,
+        body: c.body,
+        soundUri: c.soundUri,
+      );
+    }
   }
 
   @override
-  Future<void> cancel(int id) => plugin.cancel(id: id);
+  Future<void> cancel(int id) async {
+    await plugin.cancel(id: id);
+    if (Platform.isAndroid) await HydraRinger.cancel(id);
+  }
 }

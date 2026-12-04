@@ -225,6 +225,18 @@ void main() {
     );
   });
 
+  test('switching to the ringer service re-creates every alert once', () async {
+    await engine.sync();
+    final count = gw.scheduled.length;
+    final before = gw.scheduleCalls;
+    gw.alertStyle = 'ring';
+    await engine.sync();
+    expect(gw.scheduleCalls - before, count);
+    final again = gw.scheduleCalls;
+    await engine.sync();
+    expect(gw.scheduleCalls, again, reason: 'idempotent');
+  });
+
   test('a new alarm tone re-creates every alert with that tone', () async {
     await engine.sync();
     final count = gw.scheduled.length;

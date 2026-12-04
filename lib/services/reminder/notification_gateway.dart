@@ -30,7 +30,7 @@ class NotificationContent {
   final String? soundUri;
 
   /// Part of every schedule fingerprint; see ReminderEngine.
-  static const styleVersion = 'alarm2';
+  static const styleVersion = 'alarm3';
 }
 
 /// What the OS reports about a notification of ours (pending or delivered).
@@ -104,4 +104,8 @@ abstract class NotificationGateway {
   /// Identifier of the current time zone — part of the fingerprint so a
   /// time-zone change reschedules everything.
   String get timeZoneName;
+
+  /// How alerts are delivered (e.g. Android ringer service vs. notification
+  /// sound) — part of the fingerprint so a change re-creates every alert.
+  String get alertStyle;
 }

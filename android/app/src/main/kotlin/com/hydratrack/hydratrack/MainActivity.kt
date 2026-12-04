@@ -1,19 +1,11 @@
 package com.hydratrack.hydratrack
 
 import android.app.KeyguardManager
-import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -26,16 +18,11 @@ import io.flutter.plugin.common.MethodChannel
  * leaves the screen, so the app is never reachable from the lock screen
  * otherwise.
  *
- * While the alarm screen is showing, the app itself plays the alarm tone in
- * a loop (some phones cut notification sounds short) and vibrates, until
- * Done / Snooze / Stop, the app leaves the screen, or a safety limit.
+ * The alarm tone itself is played by the hydra_ringer service (it keeps
+ * ringing until the reminder is answered, even if this screen goes away).
  */
 class MainActivity : FlutterActivity() {
 
-    private var player: MediaPlayer? = null
-    private var vibrator: Vibrator? = null
-    private val handler = Handler(Looper.getMainLooper())
-    private val autoStop = Runnable { stopRinging() }
     private var pendingPick: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,13 +37,9 @@ class MainActivity : FlutterActivity() {
 
     override fun onStop() {
         super.onStop()
-        stopRinging()
+        // Ringing (a service) continues until the reminder is answered; only
+        // the lock-screen window is withdrawn.
         setAlarmWindow(false)
-    }
-
-    override fun onDestroy() {
-        stopRinging()
-        super.onDestroy()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -65,19 +48,15 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "release" -> {
-                        stopRinging()
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                         setAlarmWindow(false)
                         result.success(null)
                     }
-                    "startRinging" -> {
-                        startRinging(call.argument<String>("uri"))
+                    "keepScreenOn" -> {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                         result.success(null)
                     }
                     "pickSound" -> pickSound(call.argument<String>("current"), result)
-                    "stopRinging" -> {
-                        stopRinging()
-                        result.success(null)
-                    }
                     else -> result.notImplemented()
                 }
             }
@@ -136,81 +115,6 @@ class MainActivity : FlutterActivity() {
         result.success(mapOf("uri" to uri.toString(), "name" to name))
     }
 
-    // ------------------------------------------------------------ ringing
-
-    private fun defaultAlarmUri(): Uri? =
-        RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-
-    private fun startRinging(chosen: String?) {
-        stopRinging()
-        // The chosen tone first; if it cannot be played (deleted, no access),
-        // the phone's alarm tone, so the alarm is never silent.
-        val candidates = listOfNotNull(chosen?.let { Uri.parse(it) }, defaultAlarmUri())
-        for (uri in candidates) {
-            player = tryPlay(uri)
-            if (player != null) break
-        }
-        vibrator = vibratorService()?.also { v ->
-            val pattern = longArrayOf(0, 800, 600)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                v.vibrate(VibrationEffect.createWaveform(pattern, 0))
-            } else {
-                @Suppress("DEPRECATION")
-                v.vibrate(pattern, 0)
-            }
-        }
-        // Keep the screen on while ringing so it is not cut off by the
-        // screen timeout; never ring for more than the safety limit.
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        handler.postDelayed(autoStop, MAX_RING_MS)
-    }
-
-    private fun tryPlay(uri: Uri): MediaPlayer? {
-        val p = MediaPlayer()
-        return try {
-            p.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
-            p.setDataSource(this, uri)
-            p.isLooping = true
-            p.prepare()
-            p.start()
-            p
-        } catch (e: Exception) {
-            p.release()
-            null
-        }
-    }
-
-    private fun stopRinging() {
-        handler.removeCallbacks(autoStop)
-        player?.let {
-            try {
-                if (it.isPlaying) it.stop()
-            } catch (_: Exception) {
-            }
-            it.release()
-        }
-        player = null
-        vibrator?.cancel()
-        vibrator = null
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-    }
-
-    private fun vibratorService(): Vibrator? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)
-                ?.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-        }
-
     // -------------------------------------------------- lock-screen window
 
     private fun applyAlarmWindow(intent: Intent?) {
@@ -240,7 +144,5 @@ class MainActivity : FlutterActivity() {
         const val PICK_SOUND = 4101
         const val DEFAULT_ALARM = "content://settings/system/alarm_alert"
 
-        /** Like alarm clocks: stop by itself after 10 minutes. */
-        const val MAX_RING_MS = 10L * 60 * 1000
     }
 }

@@ -51,7 +51,7 @@ slot 08:00 ─► notification ─(no answer)─► repeat +10 min ─► repeat
 | **Midnight** | The day key is the local date. A new day starts at local midnight, and history and past targets are kept. Changing the target never rewrites past days. |
 | **Time zone change** | Reminders are re-planned in the new zone when the app resumes. |
 | **iOS 64-notification limit** | A rolling plan of at most 60 notifications over 2 days, refreshed whenever the app opens or an action runs. |
-| **Android** | Exact alarms when permitted, inexact otherwise. Restored after reboot or app update. Superseded repeats auto-expire (`timeoutAfter`). |
+| **Android** | A ringer service loops the alarm tone until the reminder is answered (`packages/hydra_ringer`); the notification carries Done / Snooze. Exact alarms when permitted, inexact otherwise (then the notification sound alerts instead). Restored after reboot or app update. Superseded repeats auto-expire (`timeoutAfter`). |
 
 The logic lives in `lib/services/reminder/`: `reminder_planner.dart` is pure, and `reminder_engine.dart` holds the state and OS sync. Both are covered by unit tests.
 

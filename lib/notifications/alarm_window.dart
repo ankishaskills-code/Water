@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:hydra_ringer/hydra_ringer.dart';
 
 /// Talks to MainActivity (Android): the alarm screen over the lock screen
 /// and the in-app alarm tone that rings until the reminder is answered.
@@ -21,8 +22,15 @@ class AlarmWindow {
 
   /// Loop the chosen tone ([soundUri], or the phone's alarm tone when null
   /// or unplayable) at alarm volume and vibrate.
-  static Future<void> startRinging({String? soundUri}) =>
-      _call('startRinging', {'uri': soundUri});
+  /// Rings through the ringer service, so it continues even if this screen
+  /// goes away, until Done / Snooze (or Stop on the test alarm).
+  static Future<void> startRinging({
+    String? soundUri,
+    String title = '',
+  }) async {
+    await HydraRinger.ringNow(soundUri: soundUri, title: title);
+    await _call('keepScreenOn');
+  }
 
   /// Opens the system tone picker. Returns null when cancelled; otherwise
   /// the picked tone, whose `uri` is null for the phone's default.
@@ -41,10 +49,13 @@ class AlarmWindow {
     }
   }
 
-  static Future<void> stopRinging() => _call('stopRinging');
+  static Future<void> stopRinging() => HydraRinger.stop();
 
   /// Stop ringing and stop showing over the lock screen.
-  static Future<void> release() => _call('release');
+  static Future<void> release() async {
+    await HydraRinger.stop();
+    await _call('release');
+  }
 }
 
 /// A tone from the system picker; [uri] null = the phone's default alarm.

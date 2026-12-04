@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepOemBody.
   ///
   /// In en, this message translates to:
-  /// **'Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow Water Reminder to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.'**
+  /// **'Some brands (Xiaomi, Redmi, Oppo, Vivo, Realme, Huawei, Samsung…) have extra settings. In App info → Water Reminder allow: Auto-start, \"Show on lock screen\" and \"Display pop-up windows while running in the background\" (so the alarm screen with Done / Snooze can open over the lock screen), and keep it out of sleeping apps. See dontkillmyapp.com for your model.'**
   String get stepOemBody;
 
   /// No description provided for @stepFocusTitle.

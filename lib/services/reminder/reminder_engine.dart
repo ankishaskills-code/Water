@@ -415,6 +415,7 @@ class ReminderEngine {
         NotificationContent.styleVersion,
         n.fireAt.toIso8601String(),
         gateway.timeZoneName,
+        gateway.alertStyle,
         content.title,
         content.body,
         content.actionSnooze,

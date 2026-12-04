@@ -229,7 +229,7 @@
   "stepBatteryTitle": "4. Battery: unrestricted",
   "stepBatteryBody": "In App info → Battery, choose \"Unrestricted\" so the system does not stop reminders.",
   "stepOemTitle": "5. Phone-specific settings",
-  "stepOemBody": "Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow Water Reminder to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.",
+  "stepOemBody": "Some brands (Xiaomi, Redmi, Oppo, Vivo, Realme, Huawei, Samsung…) have extra settings. In App info → Water Reminder allow: Auto-start, \"Show on lock screen\" and \"Display pop-up windows while running in the background\" (so the alarm screen with Done / Snooze can open over the lock screen), and keep it out of sleeping apps. See dontkillmyapp.com for your model.",
   "stepFocusTitle": "Focus & Time Sensitive",
   "stepFocusBody": "If you use Focus modes, allow Water Reminder or enable \"Time Sensitive Notifications\" in Settings → Notifications → Water Reminder. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).",
   "helloGuest": "Hello 👋",

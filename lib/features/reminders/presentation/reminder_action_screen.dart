@@ -55,13 +55,13 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
     final e = await engine.event(p.id, widget.day, widget.slot);
     final open = e == null || ReminderStatus.parse(e.status).isOpen;
     if (!open || !mounted) return;
-    // This screen takes over: one continuous alarm tone instead of the
-    // notification's (which some phones cut short).
-    await engine.silenceAlerts(widget.day, widget.slot);
+    // This screen takes over the ringing (started before the notification
+    // is cleared, so the tone does not stop in between).
     await AlarmWindow.startRinging(
       soundUri: (await ref.read(profileRepositoryProvider).preferences())
           .alarmSoundUri,
     );
+    await engine.silenceAlerts(widget.day, widget.slot);
     if (mounted) setState(() => _ringing = true);
   }
 

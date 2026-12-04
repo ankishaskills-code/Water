@@ -1,0 +1,19 @@
+name: hydra_ringer
+description: "Water Reminder: alarm-clock style ringing service for Android (keeps ringing until the reminder is answered)."
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.hydratrack.hydra_ringer
+        pluginClass: HydraRingerPlugin

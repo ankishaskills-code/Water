@@ -467,7 +467,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepOemBody =>
-      'कुछ ब्रांड (Xiaomi, Oppo, Vivo, Huawei, Samsung…) में अतिरिक्त \"ऑटो-स्टार्ट\" या \"स्लीपिंग ऐप्स\" सेटिंग होती है। Water Reminder को ऑटो-स्टार्ट की अनुमति दें और स्लीपिंग ऐप्स से बाहर रखें। अपने मॉडल के लिए dontkillmyapp.com देखें।';
+      'कुछ ब्रांड (Xiaomi, Redmi, Oppo, Vivo, Realme, Huawei, Samsung…) में अतिरिक्त सेटिंग होती हैं। ऐप जानकारी → Water Reminder में ये चालू करें: ऑटो-स्टार्ट, \"लॉक स्क्रीन पर दिखाएँ\" और \"बैकग्राउंड में पॉप-अप विंडो दिखाएँ\" (ताकि Done / Snooze वाली अलार्म स्क्रीन लॉक स्क्रीन पर खुल सके), और इसे स्लीपिंग ऐप्स से बाहर रखें। अपने मॉडल के लिए dontkillmyapp.com देखें।';
 
   @override
   String get stepFocusTitle => 'फ़ोकस और समय-संवेदनशील';

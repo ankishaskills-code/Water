@@ -32,6 +32,9 @@ class FakeGateway implements NotificationGateway {
   String get timeZoneName => tz;
 
   @override
+  String alertStyle = 'test';
+
+  @override
   Future<List<OsNotification>> pending() async => scheduled.entries
       .map((e) => OsNotification(id: e.key, payload: e.value.payload.encode()))
       .toList();

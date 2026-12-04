@@ -143,7 +143,15 @@ class PermissionGuideScreen extends ConsumerWidget {
                     await refresh();
                   },
                 ),
-                _Step(ok: null, title: l.stepOemTitle, body: l.stepOemBody),
+                _Step(
+                  ok: null,
+                  title: l.stepOemTitle,
+                  body: l.stepOemBody,
+                  action: l.openSettings,
+                  onTap: () async {
+                    await openAppSettings();
+                  },
+                ),
               ],
               if (Platform.isIOS)
                 _Step(
