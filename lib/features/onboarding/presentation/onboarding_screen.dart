@@ -222,14 +222,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 28),
         Text(
-          'HydraTrack',
+          'Water Reminder',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineMedium
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(l.tagline, textAlign: TextAlign.center),
-        const SizedBox(height: 32),
+        const SizedBox(height: 6),
+        Text(
+          l.developedBy,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: AppColors.waterBlue,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 26),
         _feature(
           Icons.notifications_active_outlined,
           l.featureReminderTitle,

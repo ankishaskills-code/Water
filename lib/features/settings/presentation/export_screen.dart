@@ -60,7 +60,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         await write('reminders', svc.reminderEvents(from: from, to: to));
       }
       await SharePlus.instance.share(
-        ShareParams(files: files, subject: 'HydraTrack export'),
+        ShareParams(files: files, subject: 'Water Reminder export'),
       );
     } catch (e) {
       if (mounted) context.toast('${l.exportFailed}: $e');

@@ -280,7 +280,8 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Center(
             child: Text(
-              'HydraTrack ${version ?? ''} · ${l.tagline}',
+              'Water Reminder ${version ?? ''} · ${l.tagline}\n'
+              '${l.developedBy}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),

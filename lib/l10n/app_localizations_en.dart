@@ -10,6 +10,13 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get developedBy => 'Developed by Ankisha Computers';
+
+  @override
+  String get legalProvider =>
+      'Water Reminder is developed and provided by Ankisha Computers.';
+
+  @override
   String get tagline => 'Drink Water. Build Habits. Stay Consistent.';
 
   @override
@@ -153,11 +160,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doctorTargetNote =>
-      'HydraTrack will never change a prescribed target automatically.';
+      'Water Reminder will never change a prescribed target automatically.';
 
   @override
   String get noMedicalAdvice =>
-      'HydraTrack does not give medical advice. If you have a health condition, follow your doctor\'s guidance.';
+      'Water Reminder does not give medical advice. If you have a health condition, follow your doctor\'s guidance.';
 
   @override
   String get targetRangeError => 'Enter a target between 250 and 10000 ml.';
@@ -400,7 +407,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepFullScreenBody =>
-      'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for HydraTrack.';
+      'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for Water Reminder.';
 
   @override
   String get alarmUntilDone =>
@@ -431,7 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Test alarm in 10 seconds — lock your phone now.';
 
   @override
-  String get testAlarmNotifTitle => 'HydraTrack test alarm 💧';
+  String get testAlarmNotifTitle => 'Water Reminder test alarm 💧';
 
   @override
   String get testAlarmNotifBody =>
@@ -461,14 +468,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepOemBody =>
-      'Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow HydraTrack to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.';
+      'Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow Water Reminder to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.';
 
   @override
   String get stepFocusTitle => 'Focus & Time Sensitive';
 
   @override
   String get stepFocusBody =>
-      'If you use Focus modes, allow HydraTrack or enable \"Time Sensitive Notifications\" in Settings → Notifications → HydraTrack. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).';
+      'If you use Focus modes, allow Water Reminder or enable \"Time Sensitive Notifications\" in Settings → Notifications → Water Reminder. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).';
 
   @override
   String get helloGuest => 'Hello 👋';
@@ -810,7 +817,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountExplain =>
-      'This permanently deletes your HydraTrack account and all data stored in the cloud, then erases this device\'s data and reminders. This cannot be undone.';
+      'This permanently deletes your Water Reminder account and all data stored in the cloud, then erases this device\'s data and reminders. This cannot be undone.';
 
   @override
   String get eraseExplain =>
@@ -926,7 +933,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ppMedicalBody =>
-      'HydraTrack is a habit tracker, not a medical device, and does not provide medical recommendations.';
+      'Water Reminder is a habit tracker, not a medical device, and does not provide medical recommendations.';
 
   @override
   String get ppChildrenTitle => 'Children';
@@ -949,7 +956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateAvailableBody =>
-      'A new version of HydraTrack is ready. Download and install it — your data stays on your phone.';
+      'A new version of Water Reminder is ready. Download and install it — your data stays on your phone.';
 
   @override
   String get download => 'Download';
@@ -990,11 +997,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'On Android the app checks GitHub (github.com) for a newer version about twice a day. No personal data is sent; GitHub sees a normal web request.';
 
   @override
-  String get tcUseTitle => 'Using HydraTrack';
+  String get tcUseTitle => 'Using Water Reminder';
 
   @override
   String get tcUseBody =>
-      'HydraTrack is provided free of charge for personal use. Do not misuse the service or attempt to access other users\' data.';
+      'Water Reminder is provided free of charge for personal use. Do not misuse the service or attempt to access other users\' data.';
 
   @override
   String get tcMedicalTitle => 'Health disclaimer';

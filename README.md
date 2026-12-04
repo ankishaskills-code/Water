@@ -1,4 +1,8 @@
-# HydraTrack – Advanced Smart Water Tracker
+# Water Reminder – Smart Water Tracker
+
+Developed by **Ankisha Computers**.
+
+(Formerly HydraTrack; the code, package ID `com.hydratrack.hydratrack` and repository keep the old name so updates install over earlier versions.)
 
 *Drink Water. Build Habits. Stay Consistent.*
 

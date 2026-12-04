@@ -98,6 +98,18 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @developedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed by Ankisha Computers'**
+  String get developedBy;
+
+  /// No description provided for @legalProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Reminder is developed and provided by Ankisha Computers.'**
+  String get legalProvider;
+
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:
@@ -371,13 +383,13 @@ abstract class AppLocalizations {
   /// No description provided for @doctorTargetNote.
   ///
   /// In en, this message translates to:
-  /// **'HydraTrack will never change a prescribed target automatically.'**
+  /// **'Water Reminder will never change a prescribed target automatically.'**
   String get doctorTargetNote;
 
   /// No description provided for @noMedicalAdvice.
   ///
   /// In en, this message translates to:
-  /// **'HydraTrack does not give medical advice. If you have a health condition, follow your doctor\'s guidance.'**
+  /// **'Water Reminder does not give medical advice. If you have a health condition, follow your doctor\'s guidance.'**
   String get noMedicalAdvice;
 
   /// No description provided for @targetRangeError.
@@ -797,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepFullScreenBody.
   ///
   /// In en, this message translates to:
-  /// **'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for HydraTrack.'**
+  /// **'Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for Water Reminder.'**
   String get stepFullScreenBody;
 
   /// No description provided for @alarmUntilDone.
@@ -851,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @testAlarmNotifTitle.
   ///
   /// In en, this message translates to:
-  /// **'HydraTrack test alarm 💧'**
+  /// **'Water Reminder test alarm 💧'**
   String get testAlarmNotifTitle;
 
   /// No description provided for @testAlarmNotifBody.
@@ -899,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepOemBody.
   ///
   /// In en, this message translates to:
-  /// **'Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow HydraTrack to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.'**
+  /// **'Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow Water Reminder to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.'**
   String get stepOemBody;
 
   /// No description provided for @stepFocusTitle.
@@ -911,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepFocusBody.
   ///
   /// In en, this message translates to:
-  /// **'If you use Focus modes, allow HydraTrack or enable \"Time Sensitive Notifications\" in Settings → Notifications → HydraTrack. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).'**
+  /// **'If you use Focus modes, allow Water Reminder or enable \"Time Sensitive Notifications\" in Settings → Notifications → Water Reminder. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).'**
   String get stepFocusBody;
 
   /// No description provided for @helloGuest.
@@ -1535,7 +1547,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountExplain.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your HydraTrack account and all data stored in the cloud, then erases this device\'s data and reminders. This cannot be undone.'**
+  /// **'This permanently deletes your Water Reminder account and all data stored in the cloud, then erases this device\'s data and reminders. This cannot be undone.'**
   String get deleteAccountExplain;
 
   /// No description provided for @eraseExplain.
@@ -1733,7 +1745,7 @@ abstract class AppLocalizations {
   /// No description provided for @ppMedicalBody.
   ///
   /// In en, this message translates to:
-  /// **'HydraTrack is a habit tracker, not a medical device, and does not provide medical recommendations.'**
+  /// **'Water Reminder is a habit tracker, not a medical device, and does not provide medical recommendations.'**
   String get ppMedicalBody;
 
   /// No description provided for @ppChildrenTitle.
@@ -1769,7 +1781,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateAvailableBody.
   ///
   /// In en, this message translates to:
-  /// **'A new version of HydraTrack is ready. Download and install it — your data stays on your phone.'**
+  /// **'A new version of Water Reminder is ready. Download and install it — your data stays on your phone.'**
   String get updateAvailableBody;
 
   /// No description provided for @download.
@@ -1841,13 +1853,13 @@ abstract class AppLocalizations {
   /// No description provided for @tcUseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Using HydraTrack'**
+  /// **'Using Water Reminder'**
   String get tcUseTitle;
 
   /// No description provided for @tcUseBody.
   ///
   /// In en, this message translates to:
-  /// **'HydraTrack is provided free of charge for personal use. Do not misuse the service or attempt to access other users\' data.'**
+  /// **'Water Reminder is provided free of charge for personal use. Do not misuse the service or attempt to access other users\' data.'**
   String get tcUseBody;
 
   /// No description provided for @tcMedicalTitle.

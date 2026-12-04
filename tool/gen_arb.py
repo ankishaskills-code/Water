@@ -11,6 +11,8 @@ LANGS = ["en", "hi"]
 
 # key: (en, hi, {placeholder: type})
 S = {
+ "developedBy": ("Developed by Ankisha Computers", "Ankisha Computers द्वारा विकसित", None),
+ "legalProvider": ("Water Reminder is developed and provided by Ankisha Computers.", "Water Reminder को Ankisha Computers ने विकसित किया है और वही इसे प्रदान करता है।", None),
  "tagline": ("Drink Water. Build Habits. Stay Consistent.", "पानी पिएँ। आदत बनाएँ। नियमित रहें।", None),
  "navToday": ("Today", "आज", None),
  "navReports": ("Reports", "रिपोर्ट", None),
@@ -58,8 +60,8 @@ S = {
  "customTargetMl": ("Target", "लक्ष्य", None),
  "prescribedAmountMl": ("Prescribed amount", "बताई गई मात्रा", None),
  "doctorNoteOptional": ("Note (optional), e.g. doctor's name", "नोट (वैकल्पिक), जैसे डॉक्टर का नाम", None),
- "doctorTargetNote": ("HydraTrack will never change a prescribed target automatically.", "HydraTrack डॉक्टर द्वारा बताए गए लक्ष्य को कभी अपने-आप नहीं बदलेगा।", None),
- "noMedicalAdvice": ("HydraTrack does not give medical advice. If you have a health condition, follow your doctor's guidance.", "HydraTrack चिकित्सकीय सलाह नहीं देता। कोई स्वास्थ्य समस्या हो तो अपने डॉक्टर की सलाह मानें।", None),
+ "doctorTargetNote": ("Water Reminder will never change a prescribed target automatically.", "Water Reminder डॉक्टर द्वारा बताए गए लक्ष्य को कभी अपने-आप नहीं बदलेगा।", None),
+ "noMedicalAdvice": ("Water Reminder does not give medical advice. If you have a health condition, follow your doctor's guidance.", "Water Reminder चिकित्सकीय सलाह नहीं देता। कोई स्वास्थ्य समस्या हो तो अपने डॉक्टर की सलाह मानें।", None),
  "targetRangeError": ("Enter a target between 250 and 10000 ml.", "250 से 10000 ml के बीच लक्ष्य दर्ज करें।", None),
  "ageRangeError": ("Enter a valid age.", "सही उम्र दर्ज करें।", None),
  "scheduleTitle": ("Your reminder schedule", "आपका रिमाइंडर शेड्यूल", None),
@@ -135,7 +137,7 @@ S = {
  "stepExactTitle": ("2. Alarms & reminders", "2. अलार्म और रिमाइंडर", None),
  "stepExactBody": ("Lets reminders fire at the exact minute. Without it Android may delay them by several minutes.", "इससे रिमाइंडर ठीक समय पर आते हैं। इसके बिना Android इन्हें कुछ मिनट देर से दिखा सकता है।", None),
  "stepFullScreenTitle": ("3. Full-screen alarm", "3. फ़ुल-स्क्रीन अलार्म", None),
- "stepFullScreenBody": ("Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for HydraTrack.", "इससे रिमाइंडर अलार्म की तरह बजता है और लॉक स्क्रीन पर दिखता है। Android 14 और नए में HydraTrack के लिए \"फ़ुल स्क्रीन सूचनाएँ\" चालू रखें।", None),
+ "stepFullScreenBody": ("Lets the reminder ring like an alarm and appear over the lock screen. On Android 14 and newer, make sure \"Allow full screen notifications\" is on for Water Reminder.", "इससे रिमाइंडर अलार्म की तरह बजता है और लॉक स्क्रीन पर दिखता है। Android 14 और नए में Water Reminder के लिए \"फ़ुल स्क्रीन सूचनाएँ\" चालू रखें।", None),
  "alarmUntilDone": ("This alarm keeps ringing until you tap Done. Snooze only delays it.", "यह अलार्म तब तक बजता रहेगा जब तक आप \"हो गया\" नहीं दबाते। स्नूज़ सिर्फ़ इसे थोड़ी देर के लिए टालता है।", None),
  "testAlarmTitle": ("Test the alarm", "अलार्म जाँचें", None),
  "alarmSound": ("Alarm sound", "अलार्म की आवाज़", None),
@@ -144,7 +146,7 @@ S = {
  "testAlarmBody": ("Rings a real reminder alarm in 10 seconds. Lock your phone after tapping to check the lock screen too. Nothing is logged.", "10 सेकंड में असली रिमाइंडर अलार्म बजेगा। टैप करने के बाद फ़ोन लॉक कर दें ताकि लॉक स्क्रीन भी जाँच सकें। कुछ दर्ज नहीं होगा।", None),
  "testAlarmButton": ("Ring in 10 seconds", "10 सेकंड में बजाएँ", None),
  "testAlarmScheduled": ("Test alarm in 10 seconds — lock your phone now.", "10 सेकंड में टेस्ट अलार्म — अभी फ़ोन लॉक करें।", None),
- "testAlarmNotifTitle": ("HydraTrack test alarm 💧", "HydraTrack टेस्ट अलार्म 💧", None),
+ "testAlarmNotifTitle": ("Water Reminder test alarm 💧", "Water Reminder टेस्ट अलार्म 💧", None),
  "testAlarmNotifBody": ("Your reminders will ring like this. Tap Stop.", "आपके रिमाइंडर ऐसे ही बजेंगे। रोकें दबाएँ।", None),
  "stop": ("Stop", "रोकें", None),
  "alarmsScheduled": ("Reminder alarms set on this phone: {count}", "इस फ़ोन पर लगे रिमाइंडर अलार्म: {count}", {"count": "int"}),
@@ -152,9 +154,9 @@ S = {
  "stepBatteryTitle": ("4. Battery: unrestricted", "4. बैटरी: अप्रतिबंधित", None),
  "stepBatteryBody": ("In App info → Battery, choose \"Unrestricted\" so the system does not stop reminders.", "ऐप जानकारी → बैटरी में \"अप्रतिबंधित\" चुनें ताकि सिस्टम रिमाइंडर न रोके।", None),
  "stepOemTitle": ("5. Phone-specific settings", "5. फ़ोन-विशेष सेटिंग्स", None),
- "stepOemBody": ("Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow HydraTrack to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.", "कुछ ब्रांड (Xiaomi, Oppo, Vivo, Huawei, Samsung…) में अतिरिक्त \"ऑटो-स्टार्ट\" या \"स्लीपिंग ऐप्स\" सेटिंग होती है। HydraTrack को ऑटो-स्टार्ट की अनुमति दें और स्लीपिंग ऐप्स से बाहर रखें। अपने मॉडल के लिए dontkillmyapp.com देखें।", None),
+ "stepOemBody": ("Some brands (Xiaomi, Oppo, Vivo, Huawei, Samsung…) have extra \"auto-start\" or \"sleeping apps\" settings. Allow Water Reminder to auto-start and keep it out of sleeping apps. See dontkillmyapp.com for your model.", "कुछ ब्रांड (Xiaomi, Oppo, Vivo, Huawei, Samsung…) में अतिरिक्त \"ऑटो-स्टार्ट\" या \"स्लीपिंग ऐप्स\" सेटिंग होती है। Water Reminder को ऑटो-स्टार्ट की अनुमति दें और स्लीपिंग ऐप्स से बाहर रखें। अपने मॉडल के लिए dontkillmyapp.com देखें।", None),
  "stepFocusTitle": ("Focus & Time Sensitive", "फ़ोकस और समय-संवेदनशील", None),
- "stepFocusBody": ("If you use Focus modes, allow HydraTrack or enable \"Time Sensitive Notifications\" in Settings → Notifications → HydraTrack. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).", "अगर आप फ़ोकस मोड इस्तेमाल करते हैं तो HydraTrack को अनुमति दें या सेटिंग्स → सूचनाएँ → HydraTrack में \"समय-संवेदनशील सूचनाएँ\" चालू करें। दिन में कम से कम एक बार ऐप खोलें ताकि आगे के रिमाइंडर ताज़ा हों (iOS सीमित संख्या में ही रिमाइंडर रखता है)।", None),
+ "stepFocusBody": ("If you use Focus modes, allow Water Reminder or enable \"Time Sensitive Notifications\" in Settings → Notifications → Water Reminder. Open the app at least once a day so upcoming reminders are refreshed (iOS keeps a limited number scheduled).", "अगर आप फ़ोकस मोड इस्तेमाल करते हैं तो Water Reminder को अनुमति दें या सेटिंग्स → सूचनाएँ → Water Reminder में \"समय-संवेदनशील सूचनाएँ\" चालू करें। दिन में कम से कम एक बार ऐप खोलें ताकि आगे के रिमाइंडर ताज़ा हों (iOS सीमित संख्या में ही रिमाइंडर रखता है)।", None),
 
  # home
  "helloGuest": ("Hello 👋", "नमस्ते 👋", None),
@@ -272,7 +274,7 @@ S = {
  "exportFailed": ("Export failed", "निर्यात विफल", None),
 
  # delete
- "deleteAccountExplain": ("This permanently deletes your HydraTrack account and all data stored in the cloud, then erases this device's data and reminders. This cannot be undone.", "इससे आपका HydraTrack खाता और क्लाउड में रखा सारा डेटा हमेशा के लिए हट जाएगा, फिर इस डिवाइस का डेटा और रिमाइंडर भी मिट जाएँगे। इसे वापस नहीं लिया जा सकता।", None),
+ "deleteAccountExplain": ("This permanently deletes your Water Reminder account and all data stored in the cloud, then erases this device's data and reminders. This cannot be undone.", "इससे आपका Water Reminder खाता और क्लाउड में रखा सारा डेटा हमेशा के लिए हट जाएगा, फिर इस डिवाइस का डेटा और रिमाइंडर भी मिट जाएँगे। इसे वापस नहीं लिया जा सकता।", None),
  "eraseExplain": ("This erases all water entries, reminders, history and settings from this device. This cannot be undone.", "इससे इस डिवाइस से सभी पानी प्रविष्टियाँ, रिमाइंडर, इतिहास और सेटिंग्स मिट जाएँगी। इसे वापस नहीं लिया जा सकता।", None),
  "exportFirstHint": ("Tip: export your data first if you want to keep a copy.", "सुझाव: अगर कॉपी रखनी है तो पहले डेटा निर्यात करें।", None),
  "deleteConfirmWord": ("DELETE", "DELETE", None),
@@ -309,7 +311,7 @@ S = {
  "ppRightsTitle": ("Your choices", "आपके विकल्प", None),
  "ppRightsBody": ("You can use the app without an account, export your data as CSV at any time, and delete your account and all cloud data from Settings → Delete account.", "आप बिना खाते के ऐप इस्तेमाल कर सकते हैं, कभी भी अपना डेटा CSV में निर्यात कर सकते हैं, और सेटिंग्स → खाता हटाएँ से अपना खाता व सारा क्लाउड डेटा हटा सकते हैं।", None),
  "ppMedicalTitle": ("Not medical advice", "चिकित्सकीय सलाह नहीं", None),
- "ppMedicalBody": ("HydraTrack is a habit tracker, not a medical device, and does not provide medical recommendations.", "HydraTrack एक आदत ट्रैकर है, चिकित्सा उपकरण नहीं, और कोई चिकित्सकीय सलाह नहीं देता।", None),
+ "ppMedicalBody": ("Water Reminder is a habit tracker, not a medical device, and does not provide medical recommendations.", "Water Reminder एक आदत ट्रैकर है, चिकित्सा उपकरण नहीं, और कोई चिकित्सकीय सलाह नहीं देता।", None),
  "ppChildrenTitle": ("Children", "बच्चे", None),
  "ppChildrenBody": ("The app is not directed at children under 13 and accounts should be created by an adult.", "यह ऐप 13 वर्ष से कम उम्र के बच्चों के लिए नहीं है; खाता किसी वयस्क द्वारा बनाया जाना चाहिए।", None),
 
@@ -317,7 +319,7 @@ S = {
  "usageStatsTitle": ("Share anonymous usage stats", "गुमनाम उपयोग आँकड़े साझा करें", None),
  "usageStatsBody": ("Once a day: a random ID, app version, language and country. Never your name, email or water data. Helps us know how many people use the app.", "दिन में एक बार: एक रैंडम ID, ऐप वर्ज़न, भाषा और देश। आपका नाम, ईमेल या पानी का डेटा कभी नहीं। इससे हमें पता चलता है कि कितने लोग ऐप इस्तेमाल करते हैं।", None),
  "updateAvailableTitle": ("Update available: v{version}", "अपडेट उपलब्ध: v{version}", {"version": "String"}),
- "updateAvailableBody": ("A new version of HydraTrack is ready. Download and install it — your data stays on your phone.", "HydraTrack का नया वर्ज़न तैयार है। डाउनलोड करके इंस्टॉल करें — आपका डेटा फ़ोन पर ही रहेगा।", None),
+ "updateAvailableBody": ("A new version of Water Reminder is ready. Download and install it — your data stays on your phone.", "Water Reminder का नया वर्ज़न तैयार है। डाउनलोड करके इंस्टॉल करें — आपका डेटा फ़ोन पर ही रहेगा।", None),
  "download": ("Download", "डाउनलोड करें", None),
  "later": ("Later", "बाद में", None),
  "checkForUpdates": ("Check for updates", "अपडेट जाँचें", None),
@@ -329,8 +331,8 @@ S = {
  "ppStatsBody": ("If enabled (Settings → Privacy & data), once a day the app sends a random install ID that is not linked to you or your account, plus the app version, platform, language and country from your phone settings. It is used only to count how many people use the app. Turning it off deletes this record.", "चालू होने पर (सेटिंग्स → निजता और डेटा), ऐप दिन में एक बार एक रैंडम इंस्टॉल ID भेजता है जो आपसे या आपके खाते से जुड़ी नहीं है, साथ में ऐप वर्ज़न, प्लेटफ़ॉर्म, भाषा और फ़ोन सेटिंग्स का देश। इसका उपयोग केवल यह गिनने के लिए होता है कि कितने लोग ऐप इस्तेमाल करते हैं। बंद करने पर यह रिकॉर्ड हटा दिया जाता है।", None),
  "ppUpdatesTitle": ("Update checks", "अपडेट जाँच", None),
  "ppUpdatesBody": ("On Android the app checks GitHub (github.com) for a newer version about twice a day. No personal data is sent; GitHub sees a normal web request.", "Android पर ऐप दिन में लगभग दो बार GitHub (github.com) पर नया वर्ज़न जाँचता है। कोई व्यक्तिगत डेटा नहीं भेजा जाता; GitHub को एक सामान्य वेब अनुरोध दिखता है।", None),
- "tcUseTitle": ("Using HydraTrack", "HydraTrack का उपयोग", None),
- "tcUseBody": ("HydraTrack is provided free of charge for personal use. Do not misuse the service or attempt to access other users' data.", "HydraTrack व्यक्तिगत उपयोग के लिए मुफ़्त है। सेवा का दुरुपयोग न करें और दूसरों का डेटा देखने की कोशिश न करें।", None),
+ "tcUseTitle": ("Using Water Reminder", "Water Reminder का उपयोग", None),
+ "tcUseBody": ("Water Reminder is provided free of charge for personal use. Do not misuse the service or attempt to access other users' data.", "Water Reminder व्यक्तिगत उपयोग के लिए मुफ़्त है। सेवा का दुरुपयोग न करें और दूसरों का डेटा देखने की कोशिश न करें।", None),
  "tcMedicalTitle": ("Health disclaimer", "स्वास्थ्य अस्वीकरण", None),
  "tcMedicalBody": ("Targets and reminders are set by you. The app does not diagnose, treat or give medical advice. Follow your doctor's guidance.", "लक्ष्य और रिमाइंडर आप तय करते हैं। ऐप निदान, इलाज या चिकित्सकीय सलाह नहीं देता। अपने डॉक्टर की सलाह मानें।", None),
  "tcAccountTitle": ("Your account", "आपका खाता", None),

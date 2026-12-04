@@ -44,6 +44,8 @@ class LegalScreen extends StatelessWidget {
             l.legalUpdated('2026-12-04'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          const SizedBox(height: 12),
+          Text(l.legalProvider),
           for (final (t, b) in sections) ...[
             const SizedBox(height: 16),
             Text(

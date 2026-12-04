@@ -28,7 +28,7 @@ class HydraTrackApp extends ConsumerWidget {
       _ => null,
     };
     return MaterialApp.router(
-      title: 'HydraTrack',
+      title: 'Water Reminder',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

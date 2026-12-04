@@ -10,6 +10,13 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get developedBy => 'Ankisha Computers द्वारा विकसित';
+
+  @override
+  String get legalProvider =>
+      'Water Reminder को Ankisha Computers ने विकसित किया है और वही इसे प्रदान करता है।';
+
+  @override
   String get tagline => 'पानी पिएँ। आदत बनाएँ। नियमित रहें।';
 
   @override
@@ -153,11 +160,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get doctorTargetNote =>
-      'HydraTrack डॉक्टर द्वारा बताए गए लक्ष्य को कभी अपने-आप नहीं बदलेगा।';
+      'Water Reminder डॉक्टर द्वारा बताए गए लक्ष्य को कभी अपने-आप नहीं बदलेगा।';
 
   @override
   String get noMedicalAdvice =>
-      'HydraTrack चिकित्सकीय सलाह नहीं देता। कोई स्वास्थ्य समस्या हो तो अपने डॉक्टर की सलाह मानें।';
+      'Water Reminder चिकित्सकीय सलाह नहीं देता। कोई स्वास्थ्य समस्या हो तो अपने डॉक्टर की सलाह मानें।';
 
   @override
   String get targetRangeError => '250 से 10000 ml के बीच लक्ष्य दर्ज करें।';
@@ -400,7 +407,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepFullScreenBody =>
-      'इससे रिमाइंडर अलार्म की तरह बजता है और लॉक स्क्रीन पर दिखता है। Android 14 और नए में HydraTrack के लिए \"फ़ुल स्क्रीन सूचनाएँ\" चालू रखें।';
+      'इससे रिमाइंडर अलार्म की तरह बजता है और लॉक स्क्रीन पर दिखता है। Android 14 और नए में Water Reminder के लिए \"फ़ुल स्क्रीन सूचनाएँ\" चालू रखें।';
 
   @override
   String get alarmUntilDone =>
@@ -431,7 +438,7 @@ class AppLocalizationsHi extends AppLocalizations {
       '10 सेकंड में टेस्ट अलार्म — अभी फ़ोन लॉक करें।';
 
   @override
-  String get testAlarmNotifTitle => 'HydraTrack टेस्ट अलार्म 💧';
+  String get testAlarmNotifTitle => 'Water Reminder टेस्ट अलार्म 💧';
 
   @override
   String get testAlarmNotifBody => 'आपके रिमाइंडर ऐसे ही बजेंगे। रोकें दबाएँ।';
@@ -460,14 +467,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepOemBody =>
-      'कुछ ब्रांड (Xiaomi, Oppo, Vivo, Huawei, Samsung…) में अतिरिक्त \"ऑटो-स्टार्ट\" या \"स्लीपिंग ऐप्स\" सेटिंग होती है। HydraTrack को ऑटो-स्टार्ट की अनुमति दें और स्लीपिंग ऐप्स से बाहर रखें। अपने मॉडल के लिए dontkillmyapp.com देखें।';
+      'कुछ ब्रांड (Xiaomi, Oppo, Vivo, Huawei, Samsung…) में अतिरिक्त \"ऑटो-स्टार्ट\" या \"स्लीपिंग ऐप्स\" सेटिंग होती है। Water Reminder को ऑटो-स्टार्ट की अनुमति दें और स्लीपिंग ऐप्स से बाहर रखें। अपने मॉडल के लिए dontkillmyapp.com देखें।';
 
   @override
   String get stepFocusTitle => 'फ़ोकस और समय-संवेदनशील';
 
   @override
   String get stepFocusBody =>
-      'अगर आप फ़ोकस मोड इस्तेमाल करते हैं तो HydraTrack को अनुमति दें या सेटिंग्स → सूचनाएँ → HydraTrack में \"समय-संवेदनशील सूचनाएँ\" चालू करें। दिन में कम से कम एक बार ऐप खोलें ताकि आगे के रिमाइंडर ताज़ा हों (iOS सीमित संख्या में ही रिमाइंडर रखता है)।';
+      'अगर आप फ़ोकस मोड इस्तेमाल करते हैं तो Water Reminder को अनुमति दें या सेटिंग्स → सूचनाएँ → Water Reminder में \"समय-संवेदनशील सूचनाएँ\" चालू करें। दिन में कम से कम एक बार ऐप खोलें ताकि आगे के रिमाइंडर ताज़ा हों (iOS सीमित संख्या में ही रिमाइंडर रखता है)।';
 
   @override
   String get helloGuest => 'नमस्ते 👋';
@@ -809,7 +816,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountExplain =>
-      'इससे आपका HydraTrack खाता और क्लाउड में रखा सारा डेटा हमेशा के लिए हट जाएगा, फिर इस डिवाइस का डेटा और रिमाइंडर भी मिट जाएँगे। इसे वापस नहीं लिया जा सकता।';
+      'इससे आपका Water Reminder खाता और क्लाउड में रखा सारा डेटा हमेशा के लिए हट जाएगा, फिर इस डिवाइस का डेटा और रिमाइंडर भी मिट जाएँगे। इसे वापस नहीं लिया जा सकता।';
 
   @override
   String get eraseExplain =>
@@ -925,7 +932,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ppMedicalBody =>
-      'HydraTrack एक आदत ट्रैकर है, चिकित्सा उपकरण नहीं, और कोई चिकित्सकीय सलाह नहीं देता।';
+      'Water Reminder एक आदत ट्रैकर है, चिकित्सा उपकरण नहीं, और कोई चिकित्सकीय सलाह नहीं देता।';
 
   @override
   String get ppChildrenTitle => 'बच्चे';
@@ -948,7 +955,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get updateAvailableBody =>
-      'HydraTrack का नया वर्ज़न तैयार है। डाउनलोड करके इंस्टॉल करें — आपका डेटा फ़ोन पर ही रहेगा।';
+      'Water Reminder का नया वर्ज़न तैयार है। डाउनलोड करके इंस्टॉल करें — आपका डेटा फ़ोन पर ही रहेगा।';
 
   @override
   String get download => 'डाउनलोड करें';
@@ -988,11 +995,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'Android पर ऐप दिन में लगभग दो बार GitHub (github.com) पर नया वर्ज़न जाँचता है। कोई व्यक्तिगत डेटा नहीं भेजा जाता; GitHub को एक सामान्य वेब अनुरोध दिखता है।';
 
   @override
-  String get tcUseTitle => 'HydraTrack का उपयोग';
+  String get tcUseTitle => 'Water Reminder का उपयोग';
 
   @override
   String get tcUseBody =>
-      'HydraTrack व्यक्तिगत उपयोग के लिए मुफ़्त है। सेवा का दुरुपयोग न करें और दूसरों का डेटा देखने की कोशिश न करें।';
+      'Water Reminder व्यक्तिगत उपयोग के लिए मुफ़्त है। सेवा का दुरुपयोग न करें और दूसरों का डेटा देखने की कोशिश न करें।';
 
   @override
   String get tcMedicalTitle => 'स्वास्थ्य अस्वीकरण';
