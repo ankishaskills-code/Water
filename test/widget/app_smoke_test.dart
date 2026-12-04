@@ -127,4 +127,29 @@ void main() {
     expect(find.text('Update available: v1.0.1'), findsNothing);
     await _teardown(tester, db);
   });
+
+  testWidgets('alarm screen: rings for an open reminder, no Skip', (
+    tester,
+  ) async {
+    final (db, gw) = await _boot(tester, onboarded: true);
+    appRouter.push('${Routes.reminder('2026-12-04', 600)}?alarm=1');
+    await _settle(tester, 5);
+    expect(find.byIcon(Icons.alarm), findsOneWidget, reason: 'ringing');
+    expect(find.text('Skip'), findsNothing);
+    expect(find.textContaining('Done'), findsWidgets);
+    expect(find.textContaining('Snooze'), findsWidgets);
+    expect(gw.tray, isEmpty, reason: 'alarm screen took over the alert');
+    await _teardown(tester, db);
+  });
+
+  testWidgets('test alarm screen: Stop closes it', (tester) async {
+    final (db, _) = await _boot(tester, onboarded: true);
+    appRouter.push(Routes.testAlarm);
+    await _settle(tester, 3);
+    expect(find.text('Stop'), findsOneWidget);
+    await tester.tap(find.text('Stop'));
+    await _settle(tester, 10);
+    expect(find.text('Stop'), findsNothing);
+    await _teardown(tester, db);
+  });
 }

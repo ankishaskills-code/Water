@@ -7,6 +7,7 @@ import '../services/reminder/notification_gateway.dart';
 import '../services/sync/supabase_remote_store.dart';
 import '../shared/providers.dart';
 import 'alarm_window.dart';
+import 'local_notification_gateway.dart';
 import 'notification_dispatcher.dart';
 
 /// Holder so `main` can pass the secure storage without importing the sync
@@ -42,13 +43,18 @@ class NotificationRouter {
   /// A tap on the notification body opens the reminder screen, where the
   /// user can choose the exact amount.
   static void openFromTap(NotificationResponse r) {
+    if (r.payload == LocalNotificationGateway.testAlarmPayload) {
+      appRouter.push(Routes.testAlarm);
+      return;
+    }
     final p = ReminderPayload.decode(r.payload);
     if (p == null) {
-      // Not a reminder (e.g. the test alarm): never stay over the lock screen.
+      // Not ours: never stay over the lock screen.
       AlarmWindow.release();
       return;
     }
-    appRouter.push('/reminder/${p.day}/${p.slotMinute}');
+    // Opened from the alarm: the screen rings until Done / Snooze.
+    appRouter.push('${Routes.reminder(p.day, p.slotMinute)}?alarm=1');
   }
 
   static void consumeLaunch() {

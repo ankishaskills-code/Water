@@ -10,6 +10,7 @@ import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/reminders/presentation/permission_guide_screen.dart';
 import '../features/reminders/presentation/reminder_action_screen.dart';
+import '../features/reminders/presentation/test_alarm_screen.dart';
 import '../features/reminders/presentation/reminder_history_screen.dart';
 import '../features/reminders/presentation/reminder_settings_screen.dart';
 import '../features/settings/presentation/delete_account_screen.dart';
@@ -41,6 +42,7 @@ class Routes {
   static const deleteAccount = '/settings/delete';
 
   static String reminder(String day, int slot) => '/reminder/$day/$slot';
+  static const testAlarm = '/alarm-test';
 }
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -105,8 +107,10 @@ final appRouter = GoRouter(
       builder: (_, s) => ReminderActionScreen(
         day: s.pathParameters['day']!,
         slot: int.parse(s.pathParameters['slot']!),
+        alarm: s.uri.queryParameters['alarm'] == '1',
       ),
     ),
+    GoRoute(path: Routes.testAlarm, builder: (_, _) => const TestAlarmScreen()),
     GoRoute(
       path: Routes.reminderHistory,
       builder: (_, _) => const ReminderHistoryScreen(),

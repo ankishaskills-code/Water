@@ -228,6 +228,9 @@ class LocalNotificationGateway implements NotificationGateway {
   /// Id outside the reminder id range (max ≈ 46 million).
   static const testAlarmId = 999999999;
 
+  /// Payload of the test alarm (opens the test alarm screen).
+  static const testAlarmPayload = 'hydra_test_alarm';
+
   /// Fires one real alarm after [delay] so the user can check sound, lock
   /// screen and permissions. It carries no reminder payload, so it never
   /// changes any data.
@@ -266,6 +269,7 @@ class LocalNotificationGateway implements NotificationGateway {
       androidScheduleMode: _scheduleMode,
       title: title,
       body: body,
+      payload: testAlarmPayload,
     );
   }
 

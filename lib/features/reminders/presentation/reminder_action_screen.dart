@@ -20,9 +20,13 @@ class ReminderActionScreen extends ConsumerStatefulWidget {
     super.key,
     required this.day,
     required this.slot,
+    this.alarm = false,
   });
   final String day;
   final int slot;
+
+  /// Opened by the alarm (not from the app): ring until answered.
+  final bool alarm;
 
   @override
   ConsumerState<ReminderActionScreen> createState() =>
@@ -34,8 +38,33 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
   int? _amount;
   bool _busy = false;
 
+  bool _ringing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.alarm) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startAlarm());
+    }
+  }
+
+  Future<void> _startAlarm() async {
+    final engine = ref.read(reminderEngineProvider);
+    final p = await ref.read(profileRepositoryProvider).currentProfile();
+    if (p == null || !mounted) return;
+    final e = await engine.event(p.id, widget.day, widget.slot);
+    final open = e == null || ReminderStatus.parse(e.status).isOpen;
+    if (!open || !mounted) return;
+    // This screen takes over: one continuous alarm tone instead of the
+    // notification's (which some phones cut short).
+    await engine.silenceAlerts(widget.day, widget.slot);
+    await AlarmWindow.startRinging();
+    if (mounted) setState(() => _ringing = true);
+  }
+
   @override
   void dispose() {
+    if (_ringing) AlarmWindow.stopRinging();
     _custom.dispose();
     super.dispose();
   }
@@ -80,7 +109,11 @@ class _ReminderActionScreenState extends ConsumerState<ReminderActionScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Icon(Icons.water_drop, size: 72, color: AppColors.waterBlue),
+          Icon(
+            _ringing ? Icons.alarm : Icons.water_drop,
+            size: 72,
+            color: AppColors.waterBlue,
+          ),
           const SizedBox(height: 12),
           Text(
             l.reminderFor(

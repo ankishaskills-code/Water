@@ -483,6 +483,11 @@ class ReminderEngine {
     }
   }
 
+  /// Removes this reminder's alerts from the tray (the alarm screen takes
+  /// over the ringing). The reminder stays open; its repeats still fire.
+  Future<void> silenceAlerts(String day, int slot) =>
+      _locked(() => _clearDelivered(day, slot));
+
   Future<void> _clearDelivered(String day, int slot) async {
     final ids = NotificationIds.allFor(day, slot).toSet();
     for (final o in await gateway.delivered()) {
