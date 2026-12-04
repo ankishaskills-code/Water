@@ -50,3 +50,6 @@ app.*.map.json
 # Local build configuration (copy env.example.json). Never commit.
 env.json
 *.env
+
+# Release signing key (never commit)
+/release-key/

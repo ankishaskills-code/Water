@@ -62,7 +62,8 @@ Checked:
 
 ## Known limitations
 
-1. **The Android release APK is built but signed with the debug key.** It was built with `flutter build apk --release` on 2026-12-04 (69.5 MB, arm64-v8a, armeabi-v7a and x86_64).
+1. **Release signing (2026-12-04):** an upload key was generated for the owner (PKCS12, RSA 2048, alias `upload`, certificate SHA-256 `98:A4:89:6C:…:A2:25:91`) and handed over with its password. It is kept out of git (`/release-key/`, `android/key.properties`). Builds from 1.2.3 on are signed with it. Phones with an earlier (debug-signed) build must uninstall once before installing it.
+   Earlier note: **the Android release APK was built but signed with the debug key.** It was built with `flutter build apk --release` on 2026-12-04 (69.5 MB, arm64-v8a, armeabi-v7a and x86_64).
    - Verified in the APK: package `com.hydratrack.hydratrack`, label HydraTrack, compileSdk 37 / targetSdk 36 / minSdk 23.
    - Permissions present: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, SCHEDULE_EXACT_ALARM, VIBRATE, INTERNET, ACCESS_NETWORK_STATE.
    - The three notification receivers are present, including the boot receiver, and the `ic_stat_drop` notification icon survived resource shrinking.
